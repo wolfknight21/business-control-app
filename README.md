@@ -109,6 +109,8 @@ La primera versión, hecha solo con HTML, CSS y JavaScript sin framework, quedó
 - Tres corridas de pruebas con los cuatro roles contra la base de datos real.
 - Corregido: al facturar otra venta estando ya en Facturas, la ventana no se abría.
 - Corregido: restaurar una copia de seguridad borraba las facturas (`migracion-03-respaldos.sql`).
+- Autorizaciones: el administrador ve el registro real al que apunta cada solicitud, y nadie puede crear una solicitud que ya venga aprobada (`migracion-04-autorizaciones.sql`).
+- Reportes: botón para descargar todo en PDF.
 - `supabase/datos-demo.sql` carga una tiendita de ejemplo y `supabase/limpiar-pruebas.sql` deja el sistema vacío.
 
 **Diciembre 2026: migración a Vite + React (versión 2)**
@@ -151,7 +153,7 @@ La primera versión, hecha solo con HTML, CSS y JavaScript sin framework, quedó
 - Reportes por periodo con descargas en Excel, CSV y PDF.
 
 ## Pendiente
-- **Ejecutar `supabase/migracion-03-respaldos.sql`** en el SQL Editor de Supabase. Sin eso, restaurar una copia de seguridad deja el sistema sin facturas.
+- **Ejecutar `supabase/migracion-03-respaldos.sql` y `supabase/migracion-04-autorizaciones.sql`** en el SQL Editor de Supabase. Sin la 03, restaurar una copia deja el sistema sin facturas. Sin la 04, alguien con conocimientos técnicos podría crear una solicitud que aparezca como aprobada.
 - **Conectar las facturas con el SAT (FEL)** cuando el negocio tenga certificador. Las facturas ya guardan los campos que se van a necesitar (UUID, serie y número FEL).
 - **Fases 4 y 6 del documento** quedaron fuera de este borrador, salvo las alertas de stock bajo.
 - **Borrar los datos de prueba** antes de cargar datos reales: productos, ventas y cuentas `prueba.*@negocio-prueba.com`. El script está en `limpiar-pruebas.sql`, en los archivos del proyecto.

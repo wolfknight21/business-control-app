@@ -830,7 +830,16 @@ create policy returns_update on returns for update to authenticated using (is_ad
 
 -- Autorizaciones: cualquiera solicita; el administrador resuelve
 create policy approvals_select on approval_requests for select to authenticated using (is_admin() or requested_by = auth.uid());
-create policy approvals_insert on approval_requests for insert to authenticated with check (is_active_user() and requested_by = auth.uid());
+-- Una solicitud nueva siempre entra pendiente, a nombre de quien la pide y solo para acciones conocidas
+create policy approvals_insert on approval_requests for insert to authenticated with check (
+  is_active_user() and requested_by = auth.uid()
+  and status = 'pendiente' and resolved_by is null and resolved_at is null
+  and (
+    (action = 'eliminar' and entity in ('customers', 'suppliers', 'expenses', 'products', 'promotions', 'categories', 'brands'))
+    or (action = 'anular_venta' and entity = 'sales')
+    or (action = 'anular_factura' and entity = 'invoices')
+    or (action = 'desactivar' and entity = 'profiles')
+  ));
 create policy approvals_update on approval_requests for update to authenticated using (is_admin()) with check (is_admin());
 
 -- Auditoría: solo lectura para administradores (se llena con triggers)
