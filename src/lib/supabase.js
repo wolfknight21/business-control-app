@@ -1,0 +1,37 @@
+import { createClient } from '@supabase/supabase-js';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
+
+export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, storageKey: 'cn-auth' }
+});
+
+// Cliente aparte para crear cuentas nuevas sin cerrar la sesión del administrador
+export function signupClient() {
+  return createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, storageKey: 'cn-signup' }
+  });
+}
+
+// Lanza un error legible si Supabase devolvió error
+export function check({ data, error }) {
+  if (error) throw new Error(translateError(error.message || String(error)));
+  return data;
+}
+
+export function translateError(msg) {
+  const map = [
+    [/Invalid login credentials/i, 'Correo o contraseña incorrectos.'],
+    [/Email not confirmed/i, 'Falta confirmar el correo. Revisa tu bandeja de entrada.'],
+    [/User already registered/i, 'Ese correo ya tiene una cuenta.'],
+    [/Password should be at least/i, 'La contraseña debe tener al menos 6 caracteres.'],
+    [/row-level security/i, 'No tienes permiso para hacer esto.'],
+    [/duplicate key.*sku/i, 'Ya existe un producto con ese SKU.'],
+    [/duplicate key.*barcode/i, 'Ya existe un producto con ese código de barras.'],
+    [/duplicate key/i, 'Ese registro ya existe.'],
+    [/violates foreign key/i, 'Este registro está en uso en otra parte del sistema.'],
+    [/Failed to fetch|NetworkError/i, 'No hay conexión con el servidor.'],
+    [/rate limit/i, 'Demasiados intentos. Espera un momento y vuelve a intentar.']
+  ];
+  for (const [re, text] of map) if (re.test(msg)) return text;
+  return msg;
+}

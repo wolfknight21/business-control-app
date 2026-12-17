@@ -1,8 +1,8 @@
 # Control de Negocio
 
-Sistema web para controlar ventas, inventario, compras, caja, gastos y reportes de un negocio, con usuarios por rol (Administrador, Cajero y Vendedor).
+Sistema web para controlar ventas, inventario, compras, caja, gastos y reportes de un negocio, con usuarios por rol (Administrador, Supervisor, Cajero y Vendedor).
 
-Está hecho solo con HTML, CSS y JavaScript, sin frameworks ni compilación. Los datos se guardan en Supabase y la página se publica gratis en GitHub Pages.
+Está hecho con React y Vite. Los datos se guardan en Supabase y la página se publica gratis en GitHub Pages; GitHub Actions la compila sola en cada cambio a `main`.
 
 ## Qué incluye
 
@@ -53,26 +53,37 @@ Sin estos dos ajustes, los correos para confirmar la cuenta o recuperar la contr
 
 ### 3. Publicar en GitHub Pages
 1. En el repositorio, ve a **Settings → General → Danger Zone → Change visibility** y hazlo **público** (GitHub Pages gratis lo necesita).
-2. Ve a **Settings → Pages**. En **Source** elige **Deploy from a branch**, rama **main** y carpeta **/ (root)**. Guarda.
+2. Ve a **Settings → Pages**. En **Source** elige **GitHub Actions**. El flujo `.github/workflows/deploy.yml` compila y publica la app cada vez que se sube un cambio a `main`.
 3. En uno o dos minutos la página queda en `https://wolfknight21.github.io/business-control-app/`.
 
 ### 4. Crear el administrador
 Abre la página, toca **Crear cuenta** y regístrate. **La primera cuenta queda como administrador.** Después crea a los demás usuarios desde **Usuarios y roles**.
 
 ## Sobre la llave de Supabase
-`js/config.js` tiene la URL y la llave **publishable** de Supabase. Esa llave está hecha para ir en el navegador y es normal que se vea en un repositorio público. Lo que protege los datos son las reglas RLS de `schema.sql`. **Nunca** pongas aquí la llave `service_role` o `secret`.
+`src/lib/config.js` tiene la URL y la llave **publishable** de Supabase. Esa llave está hecha para ir en el navegador y es normal que se vea en un repositorio público. Lo que protege los datos son las reglas RLS de `schema.sql`. **Nunca** pongas aquí la llave `service_role` o `secret`.
 
 ## Estructura
 ```
-index.html            Página única de la aplicación
-css/styles.css        Estilos (basados en ClaudeDESIGN.md)
-js/app.js             Sesión, menú, roles e inactividad
-js/modules/*.js       Una pantalla por archivo
-js/export.js          Descargas en Excel, CSV y PDF
-js/xlsx.js            Generador de Excel sin librerías externas
-supabase/schema.sql   Tablas, reglas de seguridad y funciones
-vendor/               supabase-js, jsPDF y jsPDF-AutoTable
-docs/VERIFICACION.md  Lista para probar cada función
+index.html                 Página de entrada (Vite)
+src/main.jsx               Arranque de React
+src/App.jsx                Sesión, pantallas de acceso e inactividad
+src/Layout.jsx             Menú lateral, barra superior y rutas
+src/routes.js              Pantallas y qué roles pueden verlas
+src/pages/*.jsx            Una pantalla por archivo
+src/components/            Tablas, formularios, ventanas, perfil, comprobante
+src/lib/                   Supabase, formatos, exportación, PDF de factura, Excel
+src/styles.css             Estilos (basados en ClaudeDESIGN.md)
+supabase/schema.sql        Tablas, reglas de seguridad y funciones
+tests/mock-supabase.js     Datos simulados para pruebas automáticas
+docs/VERIFICACION.md       Lista para probar cada función
+```
+
+## Trabajar en la app en tu computadora
+Necesitas Node.js 20 o más reciente.
+```
+npm install
+npm run dev       # abre la app en http://localhost:5173 con tu Supabase real
+npm run build     # deja la versión final en dist/
 ```
 
 ## Permisos por rol
