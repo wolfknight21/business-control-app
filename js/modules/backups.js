@@ -1,9 +1,9 @@
 // Copias de seguridad y restauración
-import { sb, check } from '../supabase.js?v=mxrzcp1l';
-import { esc, fmtDate, modal, toast, showError, promptDialog, num } from '../ui.js?v=mxrzcp1l';
-import { download, exportXLSX } from '../export.js?v=mxrzcp1l';
-import { fetchPaged } from '../data.js?v=mxrzcp1l';
-import { reauth } from '../app.js?v=mxrzcp1l';
+import { sb, check } from '../supabase.js?v=mxrzijro';
+import { esc, fmtDate, modal, toast, showError, promptDialog, num } from '../ui.js?v=mxrzijro';
+import { download, exportXLSX } from '../export.js?v=mxrzijro';
+import { fetchPaged } from '../data.js?v=mxrzijro';
+import { reauth } from '../app.js?v=mxrzijro';
 
 const TABLES = [
   ['business_settings', 'Configuración'], ['profiles', 'Usuarios'], ['categories', 'Categorías'], ['brands', 'Marcas'],

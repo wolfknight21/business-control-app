@@ -1,8 +1,8 @@
 // Entradas y salidas de inventario
-import { sb, check } from '../supabase.js?v=mxrzcp1l';
-import { esc, num, fmtDate, tag, tableHtml, debounce, showError, today } from '../ui.js?v=mxrzcp1l';
-import { exportButtons, bindExport } from '../export.js?v=mxrzcp1l';
-import { profilesMap } from '../data.js?v=mxrzcp1l';
+import { sb, check } from '../supabase.js?v=mxrzijro';
+import { esc, num, fmtDate, tag, tableHtml, debounce, showError, today } from '../ui.js?v=mxrzijro';
+import { exportButtons, bindExport } from '../export.js?v=mxrzijro';
+import { profilesMap } from '../data.js?v=mxrzijro';
 
 export async function render(root) {
   const users = await profilesMap();

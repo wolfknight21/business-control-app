@@ -1,9 +1,9 @@
 // Configuración del negocio
-import { sb, check } from '../supabase.js?v=mxrzcp1l';
-import { formFields, readFields, validate, toast, showError } from '../ui.js?v=mxrzcp1l';
-import { uploadImage } from '../data.js?v=mxrzcp1l';
-import { loadSettings } from '../app.js?v=mxrzcp1l';
-import { photoBlock, bindPhotoBlock } from '../profile.js?v=mxrzcp1l';
+import { sb, check } from '../supabase.js?v=mxrzijro';
+import { formFields, readFields, validate, toast, showError } from '../ui.js?v=mxrzijro';
+import { uploadImage } from '../data.js?v=mxrzijro';
+import { loadSettings } from '../app.js?v=mxrzijro';
+import { photoBlock, bindPhotoBlock } from '../profile.js?v=mxrzijro';
 
 const FIELDS = [
   { name: 'business_name', label: 'Nombre comercial', required: true, full: true },
@@ -17,7 +17,7 @@ const FIELDS = [
   { name: 'tax_rate', label: 'Porcentaje de impuesto', type: 'number', step: '0.01', min: 0, required: true },
   { name: 'prices_include_tax', label: 'Los precios de venta ya incluyen el impuesto', type: 'checkbox', full: true },
   { name: 'receipt_footer', label: 'Mensaje al pie del comprobante', full: true },
-  { name: 'session_timeout_min', label: 'Cerrar sesión tras minutos sin uso', type: 'number', min: 1, required: true },
+  { name: 'session_timeout_min', label: 'Cerrar sesión tras minutos sin uso', type: 'number', min: 1, required: true, help: 'Recomendado: 15. Cuenta también con el navegador cerrado o la computadora suspendida.' },
   { name: 'max_login_attempts', label: 'Intentos de acceso antes de bloquear', type: 'number', min: 1, required: true }
 ];
 

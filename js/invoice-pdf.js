@@ -1,7 +1,7 @@
 // Factura en PDF con los datos que define el administrador en Configuración
-import { sb, check } from './supabase.js?v=mxrzcp1l';
-import { state } from './state.js?v=mxrzcp1l';
-import { money } from './ui.js?v=mxrzcp1l';
+import { sb, check } from './supabase.js?v=mxrzijro';
+import { state } from './state.js?v=mxrzijro';
+import { money } from './ui.js?v=mxrzijro';
 
 const UNI = ['', 'UNO', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE', 'OCHO', 'NUEVE', 'DIEZ', 'ONCE', 'DOCE', 'TRECE', 'CATORCE', 'QUINCE', 'DIECISÉIS', 'DIECISIETE', 'DIECIOCHO', 'DIECINUEVE', 'VEINTE', 'VEINTIUNO', 'VEINTIDÓS', 'VEINTITRÉS', 'VEINTICUATRO', 'VEINTICINCO', 'VEINTISÉIS', 'VEINTISIETE', 'VEINTIOCHO', 'VEINTINUEVE'];
 const DEC = ['', '', '', 'TREINTA', 'CUARENTA', 'CINCUENTA', 'SESENTA', 'SETENTA', 'OCHENTA', 'NOVENTA'];

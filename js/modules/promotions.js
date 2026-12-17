@@ -1,8 +1,8 @@
 // Promociones y descuentos: porcentaje, monto, precio especial y "lleva N paga M"
-import { sb, check } from '../supabase.js?v=mxrzcp1l';
-import { crudPage } from '../crud.js?v=mxrzcp1l';
-import { esc, money, num, fmtDate, tag } from '../ui.js?v=mxrzcp1l';
-import { fetchAll } from '../data.js?v=mxrzcp1l';
+import { sb, check } from '../supabase.js?v=mxrzijro';
+import { crudPage } from '../crud.js?v=mxrzijro';
+import { esc, money, num, fmtDate, tag } from '../ui.js?v=mxrzijro';
+import { fetchAll } from '../data.js?v=mxrzijro';
 
 const TYPES = [
   ['porcentaje', 'Descuento en porcentaje'],

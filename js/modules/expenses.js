@@ -1,8 +1,8 @@
 // Gastos del negocio
-import { sb, check } from '../supabase.js?v=mxrzcp1l';
-import { crudPage } from '../crud.js?v=mxrzcp1l';
-import { esc, money, fmtDate, toast } from '../ui.js?v=mxrzcp1l';
-import { isAdmin } from '../state.js?v=mxrzcp1l';
+import { sb, check } from '../supabase.js?v=mxrzijro';
+import { crudPage } from '../crud.js?v=mxrzijro';
+import { esc, money, fmtDate, toast } from '../ui.js?v=mxrzijro';
+import { isAdmin } from '../state.js?v=mxrzijro';
 
 export const EXPENSE_CATEGORIES = [
   ['alquiler', 'Alquiler'], ['electricidad', 'Electricidad'], ['agua', 'Agua'], ['internet', 'Internet y teléfono'],

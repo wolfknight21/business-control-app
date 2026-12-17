@@ -1,11 +1,11 @@
 // Reportes y estadísticas: ventas por periodo, más vendidos, ganancias,
 // compras, gastos, existencias y rentabilidad
-import { sb, check } from '../supabase.js?v=mxrzcp1l';
-import { esc, money, num, tableHtml, showError, today, toISODate, round2 } from '../ui.js?v=mxrzcp1l';
-import { exportButtons, exportXLSX, exportPDF, exportCSV, toMatrix } from '../export.js?v=mxrzcp1l';
-import { fetchAll, lookup, fetchPaged } from '../data.js?v=mxrzcp1l';
-import { EXPENSE_CATEGORIES } from './expenses.js?v=mxrzcp1l';
-import { state } from '../state.js?v=mxrzcp1l';
+import { sb, check } from '../supabase.js?v=mxrzijro';
+import { esc, money, num, tableHtml, showError, today, toISODate, round2 } from '../ui.js?v=mxrzijro';
+import { exportButtons, exportXLSX, exportPDF, exportCSV, toMatrix } from '../export.js?v=mxrzijro';
+import { fetchAll, lookup, fetchPaged } from '../data.js?v=mxrzijro';
+import { EXPENSE_CATEGORIES } from './expenses.js?v=mxrzijro';
+import { state } from '../state.js?v=mxrzijro';
 
 const catLabel = Object.fromEntries(EXPENSE_CATEGORIES);
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;

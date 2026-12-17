@@ -1,8 +1,8 @@
 // Punto de entrada: sesión, navegación y protección de la sesión
-import { sb, check, translateError } from './supabase.js?v=mxrzcp1l';
-import { state, ROLE_LABEL, is } from './state.js?v=mxrzcp1l';
-import { esc, toast, showError, $ } from './ui.js?v=mxrzcp1l';
-import { installErrorHandlers, logError } from './logger.js?v=mxrzcp1l';
+import { sb, check, translateError } from './supabase.js?v=mxrzijro';
+import { state, ROLE_LABEL, is } from './state.js?v=mxrzijro';
+import { esc, toast, showError, $ } from './ui.js?v=mxrzijro';
+import { installErrorHandlers, logError } from './logger.js?v=mxrzijro';
 
 installErrorHandlers();
 
@@ -142,6 +142,7 @@ async function doLogin(email, password) {
     const min = Math.ceil((rec.until - Date.now()) / 60000);
     throw new Error(`Demasiados intentos fallidos. Vuelve a intentar en ${min} minuto${min === 1 ? '' : 's'}.`);
   }
+  localStorage.removeItem('cn-last-activity');
   const { error } = await sb.auth.signInWithPassword({ email, password });
   if (error) {
     rec.fails += 1;
@@ -163,18 +164,44 @@ export async function reauth(password) {
 }
 
 // ---------- Cierre de sesión por inactividad ----------
-let idleTimer;
-function resetIdle() {
-  clearTimeout(idleTimer);
-  const min = Number(state.settings?.session_timeout_min || 15);
-  idleTimer = setTimeout(async () => {
-    await sb.auth.signOut();
-    renderAuth('login', '!La sesión se cerró por inactividad.');
-  }, min * 60000);
+// La última actividad se guarda en el navegador. Así cuenta también el tiempo con
+// la pestaña cerrada, la computadora suspendida o varias pestañas abiertas.
+const ACTIVITY_KEY = 'cn-last-activity';
+let idleTimer, idleWatching = false, lastWrite = 0, warned = false;
+const idleLimit = () => Math.max(1, Number(state.settings?.session_timeout_min || 15)) * 60000;
+const lastActivity = () => Number(localStorage.getItem(ACTIVITY_KEY) || 0);
+export function idleExpired() {
+  const last = lastActivity();
+  return last > 0 && Date.now() - last > idleLimit();
+}
+function markActivity() {
+  const now = Date.now();
+  if (now - lastWrite < 5000) return;
+  lastWrite = now; warned = false;
+  localStorage.setItem(ACTIVITY_KEY, String(now));
+}
+async function idleLogout() {
+  clearInterval(idleTimer); idleTimer = null;
+  localStorage.removeItem(ACTIVITY_KEY);
+  document.querySelectorAll('dialog').forEach((d) => d.close());
+  await sb.auth.signOut();
+  renderAuth('login', '!La sesión se cerró por inactividad.');
+}
+function checkIdle() {
+  if (!state.profile) return;
+  const left = idleLimit() - (Date.now() - lastActivity());
+  if (left <= 0) idleLogout();
+  else if (left <= 60000 && !warned) { warned = true; toast('Tu sesión se cerrará en 1 minuto si no hay actividad.', 'warn'); }
 }
 function startIdleWatch() {
-  ['click', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach((ev) => document.addEventListener(ev, resetIdle, { passive: true }));
-  resetIdle();
+  if (!idleWatching) {
+    ['click', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach((ev) => document.addEventListener(ev, markActivity, { passive: true }));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkIdle(); });
+    idleWatching = true;
+  }
+  lastWrite = 0; markActivity();
+  clearInterval(idleTimer);
+  idleTimer = setInterval(checkIdle, 15000);
 }
 
 // ---------- Estructura principal ----------
@@ -212,7 +239,7 @@ function renderShell() {
   </div>`;
   renderNav();
   renderUserBox();
-  $('#user-box').addEventListener('click', async () => (await import('./profile.js?v=mxrzcp1l')).openProfile());
+  $('#user-box').addEventListener('click', async () => (await import('./profile.js?v=mxrzijro')).openProfile());
   $('#logout').addEventListener('click', async () => { await sb.auth.signOut(); renderAuth('login'); });
   $('#menu-btn').addEventListener('click', () => $('#shell').classList.toggle('nav-open'));
   $('#shell').addEventListener('click', (e) => {
@@ -224,7 +251,7 @@ function renderShell() {
 export async function renderUserBox() {
   const box = $('#user-box');
   if (!box) return;
-  const { avatarHtml } = await import('./profile.js?v=mxrzcp1l');
+  const { avatarHtml } = await import('./profile.js?v=mxrzijro');
   const p = state.profile;
   box.innerHTML = `${avatarHtml(p, 36)}<span class="user-box-text"><strong>${esc(p.full_name || p.email)}</strong><span class="label-caps">${ROLE_LABEL[p.role]}</span></span>`;
 }
@@ -277,7 +304,7 @@ async function route() {
   view.innerHTML = '<div class="loading">Cargando…</div>';
   document.title = `${r.label} · ${state.settings.business_name}`;
   try {
-    const mod = await import(`./modules/${r.mod}.js?v=mxrzcp1l`);
+    const mod = await import(`./modules/${r.mod}.js?v=mxrzijro`);
     if (token !== renderToken) return;
     // Cada pantalla recibe su propio contenedor: al cambiar de pantalla queda desconectado
     const holder = document.createElement('div');
@@ -315,6 +342,12 @@ export async function boot() {
     }
     if (!session) { state.profile = null; renderAuth(recoveryMode ? 'reset' : 'login', recoveryMode ? '!El enlace ya no es válido. Pide uno nuevo.' : ''); return; }
     if (recoveryMode) { renderAuth('newpass'); return; }
+    if (idleExpired()) {
+      localStorage.removeItem(ACTIVITY_KEY);
+      await sb.auth.signOut();
+      renderAuth('login', '!La sesión se cerró por inactividad.');
+      return;
+    }
     if (isAuthHash()) history.replaceState(null, '', appUrl() + '#/inicio');
     const profile = await loadProfile(session.user);
     if (!profile) {
@@ -348,7 +381,7 @@ export async function boot() {
 sb.auth.onAuthStateChange((event) => {
   if (event === 'PASSWORD_RECOVERY') { recoveryMode = true; renderAuth('newpass'); return; }
   if (event === 'SIGNED_IN' && !state.profile && !recoveryMode) setTimeout(boot, 0);
-  if (event === 'SIGNED_OUT') { state.profile = null; clearTimeout(idleTimer); }
+  if (event === 'SIGNED_OUT') { state.profile = null; clearInterval(idleTimer); idleTimer = null; localStorage.removeItem(ACTIVITY_KEY); }
 });
 
 boot().catch(showError);

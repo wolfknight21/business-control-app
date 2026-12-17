@@ -1,5 +1,5 @@
 // Categorías y marcas
-import { crudPage } from '../crud.js?v=mxrzcp1l';
+import { crudPage } from '../crud.js?v=mxrzijro';
 
 export async function render(root, { actions }) {
   root.innerHTML = `

@@ -1,5 +1,5 @@
 // Utilidades de interfaz: formato, modales, avisos y tablas
-import { state } from './state.js?v=mxrzcp1l';
+import { state } from './state.js?v=mxrzijro';
 
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

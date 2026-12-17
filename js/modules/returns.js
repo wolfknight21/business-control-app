@@ -1,9 +1,9 @@
 // Devoluciones, cambios, reembolsos y garantías
-import { sb, check } from '../supabase.js?v=mxrzcp1l';
-import { esc, money, num, fmtDate, tag, tableHtml, modal, toast, showError, debounce, round2 } from '../ui.js?v=mxrzcp1l';
-import { exportButtons, bindExport } from '../export.js?v=mxrzcp1l';
-import { profilesMap } from '../data.js?v=mxrzcp1l';
-import { refreshBadges } from '../app.js?v=mxrzcp1l';
+import { sb, check } from '../supabase.js?v=mxrzijro';
+import { esc, money, num, fmtDate, tag, tableHtml, modal, toast, showError, debounce, round2 } from '../ui.js?v=mxrzijro';
+import { exportButtons, bindExport } from '../export.js?v=mxrzijro';
+import { profilesMap } from '../data.js?v=mxrzijro';
+import { refreshBadges } from '../app.js?v=mxrzijro';
 
 const TYPES = { devolucion: 'Devolución', cambio: 'Cambio', reembolso: 'Reembolso', garantia: 'Garantía' };
 

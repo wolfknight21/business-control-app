@@ -1,10 +1,10 @@
 // Historial de ventas: consulta, comprobante y anulación
-import { sb, check } from '../supabase.js?v=mxrzcp1l';
-import { esc, money, fmtDate, tag, tableHtml, debounce, showError, toast, today } from '../ui.js?v=mxrzcp1l';
-import { exportButtons, bindExport } from '../export.js?v=mxrzcp1l';
-import { profilesMap, sensitiveAction } from '../data.js?v=mxrzcp1l';
-import { showReceipt } from './receipt.js?v=mxrzcp1l';
-import { is } from '../state.js?v=mxrzcp1l';
+import { sb, check } from '../supabase.js?v=mxrzijro';
+import { esc, money, fmtDate, tag, tableHtml, debounce, showError, toast, today } from '../ui.js?v=mxrzijro';
+import { exportButtons, bindExport } from '../export.js?v=mxrzijro';
+import { profilesMap, sensitiveAction } from '../data.js?v=mxrzijro';
+import { showReceipt } from './receipt.js?v=mxrzijro';
+import { is } from '../state.js?v=mxrzijro';
 
 export async function render(root) {
   const users = await profilesMap();

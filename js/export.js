@@ -1,7 +1,7 @@
 // Descarga de datos en Excel, CSV y PDF
-import { buildXlsx } from './xlsx.js?v=mxrzcp1l';
-import { state } from './state.js?v=mxrzcp1l';
-import { today, plainValue } from './ui.js?v=mxrzcp1l';
+import { buildXlsx } from './xlsx.js?v=mxrzijro';
+import { state } from './state.js?v=mxrzijro';
+import { today, plainValue } from './ui.js?v=mxrzijro';
 
 function download(blob, filename) {
   const a = document.createElement('a');

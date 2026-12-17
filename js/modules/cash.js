@@ -1,10 +1,10 @@
 // Caja: apertura, ingresos, retiros, gastos, recuento y cierre
-import { sb, check } from '../supabase.js?v=mxrzcp1l';
-import { esc, money, num, fmtDate, tag, tableHtml, modal, formFields, readFields, validate, toast, showError, round2 } from '../ui.js?v=mxrzcp1l';
-import { exportButtons, bindExport } from '../export.js?v=mxrzcp1l';
-import { profilesMap } from '../data.js?v=mxrzcp1l';
-import { printHtml } from './receipt.js?v=mxrzcp1l';
-import { state } from '../state.js?v=mxrzcp1l';
+import { sb, check } from '../supabase.js?v=mxrzijro';
+import { esc, money, num, fmtDate, tag, tableHtml, modal, formFields, readFields, validate, toast, showError, round2 } from '../ui.js?v=mxrzijro';
+import { exportButtons, bindExport } from '../export.js?v=mxrzijro';
+import { profilesMap } from '../data.js?v=mxrzijro';
+import { printHtml } from './receipt.js?v=mxrzijro';
+import { state } from '../state.js?v=mxrzijro';
 
 const DENOMS = [200, 100, 50, 20, 10, 5, 1, 0.5, 0.25, 0.1, 0.05];
 const TYPE_LABEL = { venta: 'Venta', ingreso: 'Ingreso', retiro: 'Retiro', gasto: 'Gasto', reembolso: 'Reembolso' };
