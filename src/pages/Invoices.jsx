@@ -25,7 +25,7 @@ export default function Invoices() {
   const [from, setFrom] = useState(today().slice(0, 8) + '01');
   const [to, setTo] = useState(today());
   const [status, setStatus] = useState('');
-  const opened = useRef(false);
+  const handled = useRef(null); // navegación ya atendida
 
   // Si la migración no se ha corrido, la tabla no existe
   const { data: ready } = useLoad(async () => !(await sb.from('invoices').select('id').limit(1)).error, []);
@@ -60,8 +60,9 @@ export default function Invoices() {
   // Facturar una venta desde la pantalla de Ventas (#/facturas?venta=123)
   useEffect(() => {
     const venta = params.get('venta');
-    if (ready && venta && canIssue() && !opened.current) {
-      opened.current = true;
+    if (!venta) { handled.current = null; return; }
+    if (ready && canIssue() && handled.current !== venta) {
+      handled.current = venta;
       setParams({}, { replace: true });
       openNew(venta);
     }
