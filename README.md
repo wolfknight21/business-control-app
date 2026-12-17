@@ -99,3 +99,54 @@ npm run build     # deja la versión final en dist/
 | Crear y editar usuarios | Sí | Solo cajeros y vendedores | No | No |
 | Anular ventas o eliminar registros | Sí | Con autorización | Con autorización | Con autorización |
 | Configuración, autorizaciones, auditoría y respaldos | Sí | No | No | No |
+
+## Versión anterior
+La primera versión, hecha solo con HTML, CSS y JavaScript sin framework, quedó guardada en la rama [`version-1-html`](https://github.com/wolfknight21/business-control-app/tree/version-1-html). Funciona igual que la actual y usa la misma base de datos. Si alguna vez hace falta volver a ella, en **Settings → Pages** se elige **Deploy from a branch**, rama `version-1-html`, carpeta **/ (root)**.
+
+## Historial de cambios
+
+**Diciembre 2026: migración a Vite + React (versión 2)**
+- Las 20 pantallas pasaron a React 19, con Vite para compilar y React Router para la navegación.
+- GitHub Actions compila y publica la página sola en cada cambio a `main`.
+- Supabase, jsPDF y jsPDF-AutoTable ahora se instalan con npm en lugar de copiarse en `vendor/`.
+- Se probó contra la base de datos real con las cuatro cuentas (administrador, supervisor, cajero y vendedor) antes de publicar.
+
+**Facturas**
+- Pantalla de Facturas: emitir desde una venta o a mano, PDF, imprimir y anular con autorización.
+- Configuración → Facturación: título, razón social, establecimiento, régimen, serie, número inicial, correo, notas y pie de la factura, con vista previa en PDF.
+- Botón Facturar o Ver factura en cada venta.
+- Las facturas salen como "Documento sin validez fiscal" hasta conectar con el SAT.
+
+**Sesión y seguridad**
+- La sesión se cierra tras los minutos sin uso definidos en Configuración (15 por defecto), aunque el navegador se haya cerrado o la computadora se haya suspendido. Un minuto antes aparece un aviso.
+- Bloqueo de 15 minutos después de varios intentos fallidos de entrar.
+- Enlaces de recuperar contraseña y confirmar cuenta funcionando con GitHub Pages.
+- Permisos de tablas para la API de Supabase y reglas de seguridad por rol en la base de datos.
+
+**Usuarios y roles**
+- Rol Supervisor: puede crear y editar cajeros y vendedores, pero no administradores.
+- Búsqueda de usuarios y cambio de rol o estado directo en la lista.
+- Cada rol ve solo sus módulos, y la base de datos bloquea lo que no le corresponde aunque se escriba la dirección a mano.
+- Usuario activo, rol y foto de perfil arriba a la derecha.
+- Se quitó la pantalla Registro de errores; los errores se siguen guardando en Supabase.
+
+**Fases 2 y 3**
+- Devoluciones, cambios, reembolsos y garantías.
+- Promociones automáticas: porcentaje, monto fijo, precio especial y "lleva N, paga M".
+- Autorizaciones para anular ventas y eliminar registros cuando no es el administrador quien lo hace.
+- Historial y auditoría de cada cambio.
+- Copias de seguridad en archivo y en Excel, con restauración.
+
+**Base y Fase 1**
+- Inicio con resumen del día y alertas de stock bajo o productos por vencer.
+- Punto de venta con lector de código de barras, descuentos, IVA, cobro, cambio y comprobante.
+- Productos, categorías, marcas, entradas y salidas de inventario.
+- Compras a proveedores con gastos asociados, caja con apertura, movimientos y cierre por denominación, gastos y clientes.
+- Reportes por periodo con descargas en Excel, CSV y PDF.
+
+## Pendiente
+- **Ejecutar `supabase/migracion-02-facturas.sql`** en el SQL Editor de Supabase. Sin eso, la pantalla de Facturas muestra un aviso y no deja emitir.
+- **Conectar las facturas con el SAT (FEL)** cuando el negocio tenga certificador. Las facturas ya guardan los campos que se van a necesitar (UUID, serie y número FEL).
+- **Fases 4 y 6 del documento** quedaron fuera de este borrador, salvo las alertas de stock bajo.
+- **Borrar los datos de prueba** antes de cargar datos reales: productos, ventas y cuentas `prueba.*@negocio-prueba.com`. El script está en `limpiar-pruebas.sql`, en los archivos del proyecto.
+- **Agregar al segundo colaborador** al repositorio en Settings → Collaborators.
