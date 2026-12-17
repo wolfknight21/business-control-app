@@ -30,7 +30,7 @@ Está hecho solo con HTML, CSS y JavaScript, sin frameworks ni compilación. Los
 - Copias de seguridad descargables y restauración.
 - Cierre de sesión por inactividad y bloqueo tras varios intentos fallidos.
 - Autorización para acciones sensibles: el administrador confirma con su contraseña y los demás roles envían una solicitud.
-- Registro de errores técnicos.
+- Registro de errores técnicos guardado en la tabla `error_log` de Supabase (no aparece en la app; se consulta desde Supabase si hace falta).
 
 Además: alertas de stock bajo, agotados y productos por vencer.
 
@@ -85,4 +85,4 @@ docs/VERIFICACION.md  Lista para probar cada función
 | Productos, categorías y promociones (editar) | Sí | Sí | No | No |
 | Crear y editar usuarios | Sí | Solo cajeros y vendedores | No | No |
 | Anular ventas o eliminar registros | Sí | Con autorización | Con autorización | Con autorización |
-| Configuración, autorizaciones, auditoría, respaldos y errores | Sí | No | No | No |
+| Configuración, autorizaciones, auditoría y respaldos | Sí | No | No | No |

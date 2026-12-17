@@ -75,7 +75,6 @@ Marca cada punto cuando lo pruebes. Si algo no funciona o quieres cambiarlo, an�
 ## Respaldos
 - [ ] Descargué una copia de seguridad (.json).
 - [ ] Hice un cambio, restauré la copia y el cambio desapareció.
-- [ ] Revisé el Registro de errores.
 
 ## En el celular
 - [ ] Abrí la página en el celular, el menú se despliega y puedo vender.

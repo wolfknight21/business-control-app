@@ -26,7 +26,7 @@ const PERMS = [
   ['Crear y editar productos, categorías y promociones', true, true, false, false],
   ['Crear y editar usuarios', true, 'Solo cajeros y vendedores', false, false],
   ['Anular ventas y eliminar registros', true, 'Con autorización', 'Con autorización', 'Con autorización'],
-  ['Configuración, autorizaciones, auditoría, respaldos y errores', true, false, false, false]
+  ['Configuración, autorizaciones, auditoría y respaldos', true, false, false, false]
 ];
 
 export async function render(root, { actions }) {

@@ -43,7 +43,6 @@ const ROUTES = [
   { path: 'autorizaciones', label: 'Autorizaciones', roles: ['admin'], mod: 'approvals', badge: 'pendingApprovals' },
   { path: 'auditoria', label: 'Historial y auditoría', roles: ['admin'], mod: 'audit' },
   { path: 'respaldos', label: 'Copias de seguridad', roles: ['admin'], mod: 'backups' },
-  { path: 'errores', label: 'Registro de errores', roles: ['admin'], mod: 'errors' },
   { path: 'configuracion', label: 'Configuración', roles: ['admin'], mod: 'settings' }
 ];
 
