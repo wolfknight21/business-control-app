@@ -50,7 +50,7 @@ export async function render(root) {
     <div class="grid grid-4">
       <div class="card stat"><span class="label-caps">Vendido hoy</span><span class="stat-value">${money(todayTotal)}</span><span class="stat-note">${todaySales.length} venta${todaySales.length === 1 ? '' : 's'}</span></div>
       <div class="card stat"><span class="label-caps">Ganancia estimada hoy</span><span class="stat-value">${money(todayProfit)}</span><span class="stat-note">Sin impuestos ni gastos</span></div>
-      <div class="card stat"><span class="label-caps">Stock bajo</span><span class="stat-value" style="color:${low.length ? 'var(--warning)' : 'inherit'}">${low.length}</span><span class="stat-note">${out.length} agotados</span></div>
+      <div class="card stat"><span class="label-caps">Stock bajo</span><span class="stat-value" style="color:${low.length ? 'var(--warning)' : 'inherit'}">${low.length}</span><span class="stat-note">${out.length} agotado${out.length === 1 ? '' : 's'}</span></div>
       <div class="card stat"><span class="label-caps">Caja</span><span class="stat-value">${cash ? 'Abierta' : 'Cerrada'}</span><span class="stat-note">${cash ? 'Desde ' + fmtDate(cash.opened_at, true) : '—'}</span></div>
     </div>
     <div class="card"><div class="card-head"><h3>Ventas de los últimos 14 días</h3>${is('admin', 'cajero') ? '<a class="btn btn-sm" href="#/reportes">Ver reportes</a>' : ''}</div>${barChart(days)}</div>

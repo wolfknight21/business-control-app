@@ -3,11 +3,12 @@
 import { sb, check } from '../supabase.js';
 import { esc, money, num, tableHtml, showError, today, toISODate, round2 } from '../ui.js';
 import { exportButtons, exportXLSX, exportPDF, exportCSV, toMatrix } from '../export.js';
-import { fetchAll, lookup } from '../data.js';
+import { fetchAll, lookup, fetchPaged } from '../data.js';
 import { EXPENSE_CATEGORIES } from './expenses.js';
 import { state } from '../state.js';
 
 const catLabel = Object.fromEntries(EXPENSE_CATEGORIES);
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 // Agrupa una fecha según el periodo elegido
 function bucketKey(date, group) {
@@ -43,9 +44,10 @@ export function barChart(points, { height = 240, fmt = money } = {}) {
     }).join('')}
     ${points.map((p, i) => {
       const h = (H - pad.t - pad.b) * (p.value / max);
-      const x = pad.l + i * bw + bw * 0.15;
-      return `<rect x="${x}" y="${H - pad.b - h}" width="${bw * 0.7}" height="${h}" fill="#141413" rx="2"><title>${esc(p.label)}: ${esc(fmt(p.value))}</title></rect>
-        ${i % step === 0 ? `<text x="${x + bw * 0.35}" y="${H - 10}" text-anchor="middle">${esc(p.label)}</text>` : ''}`;
+      const w = Math.min(bw * 0.7, 56);
+      const cx = pad.l + i * bw + bw / 2;
+      return `<rect x="${cx - w / 2}" y="${H - pad.b - h}" width="${w}" height="${h}" fill="#141413" rx="2"><title>${esc(p.label)}: ${esc(fmt(p.value))}</title></rect>
+        ${i % step === 0 ? `<text x="${cx}" y="${H - 10}" text-anchor="middle">${esc(p.label)}</text>` : ''}`;
     }).join('')}
   </svg>`;
 }
@@ -92,11 +94,11 @@ export async function render(root) {
     const from = $('[data-from]').value, to = $('[data-to]').value, group = $('[data-group]').value;
     const fromTs = new Date(from + 'T00:00:00').toISOString(), toTs = new Date(to + 'T23:59:59').toISOString();
     const [sales, purchases, expenses, returns, products, cats] = await Promise.all([
-      check(await sb.from('sales').select('id, created_at, total, tax, cost_total, discount, status, sale_items(product_id, product_name, quantity, total, unit_cost, returned_quantity)').gte('created_at', fromTs).lte('created_at', toTs).eq('status', 'completada').limit(10000)),
-      check(await sb.from('purchases').select('id, purchase_date, total, extra_costs').gte('purchase_date', from).lte('purchase_date', to)),
-      check(await sb.from('expenses').select('category, amount, expense_date').gte('expense_date', from).lte('expense_date', to)),
-      check(await sb.from('returns').select('refund_amount, created_at, type').gte('created_at', fromTs).lte('created_at', toTs)),
-      check(await sb.from('products').select('id, name, sku, category_id, price, cost, stock, min_stock, active').order('name')),
+      fetchPaged(() => sb.from('sales').select('id, created_at, total, tax, cost_total, discount, status, sale_items(product_id, product_name, quantity, total, unit_cost, returned_quantity)').gte('created_at', fromTs).lte('created_at', toTs).eq('status', 'completada').order('id')),
+      fetchPaged(() => sb.from('purchases').select('id, purchase_date, total, extra_costs').gte('purchase_date', from).lte('purchase_date', to).order('id')),
+      fetchPaged(() => sb.from('expenses').select('category, amount, expense_date').gte('expense_date', from).lte('expense_date', to).order('id')),
+      fetchPaged(() => sb.from('returns').select('refund_amount, created_at, type').gte('created_at', fromTs).lte('created_at', toTs).order('id')),
+      fetchPaged(() => sb.from('products').select('id, name, sku, category_id, price, cost, stock, min_stock, active').order('name')),
       fetchAll('categories')
     ]);
     const catName = lookup(cats);
@@ -190,12 +192,12 @@ export async function render(root) {
 
     $('[data-out]').innerHTML = `
       <div class="grid grid-4">
-        ${kpi('Ventas', money(revenue), `${sales.length} ventas`)}
+        ${kpi('Ventas', money(revenue), plural(sales.length, 'venta', 'ventas'))}
         ${kpi('Ganancia bruta estimada', money(grossProfit), 'Ventas netas menos costo', grossProfit < 0 ? 'var(--danger)' : '')}
-        ${kpi('Gastos', money(expTotal), `${expenses.length} registros`)}
+        ${kpi('Gastos', money(expTotal), plural(expenses.length, 'registro', 'registros'))}
         ${kpi('Ganancia neta estimada', money(netProfit), 'Después de gastos', netProfit < 0 ? 'var(--danger)' : 'var(--success)')}
-        ${kpi('Compras', money(purchTotal), `${purchases.length} compras`)}
-        ${kpi('Devoluciones', money(refunds), `${returns.length} registros`)}
+        ${kpi('Compras', money(purchTotal), plural(purchases.length, 'compra', 'compras'))}
+        ${kpi('Devoluciones', money(refunds), plural(returns.length, 'registro', 'registros'))}
         ${kpi('Inventario a costo', money(invCost))}
         ${kpi('Inventario a precio', money(invPrice))}
       </div>

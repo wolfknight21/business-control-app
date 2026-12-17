@@ -53,3 +53,15 @@ export async function activePromotions() {
   const promos = check(await sb.from('promotions').select('*, promotion_products(product_id)').eq('active', true));
   return promos.filter((p) => (!p.starts_at || p.starts_at <= now) && (!p.ends_at || p.ends_at >= now));
 }
+
+// Supabase devuelve como máximo 1000 filas por consulta; esto trae todas por páginas.
+// makeQuery() debe devolver una consulta nueva cada vez (sin .range ni .limit).
+export async function fetchPaged(makeQuery, pageSize = 1000) {
+  const out = [];
+  for (let from = 0; ; from += pageSize) {
+    const page = check(await makeQuery().range(from, from + pageSize - 1));
+    out.push(...page);
+    if (page.length < pageSize) break;
+  }
+  return out;
+}

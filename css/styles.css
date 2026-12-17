@@ -161,7 +161,7 @@ a { color: var(--primary); }
   position: sticky; top: 0; z-index: 5;
 }
 .topbar-left { display: flex; align-items: center; gap: var(--sp-12); }
-.menu-btn { display: none; }
+.btn.menu-btn { display: none; }
 .content { padding: var(--sp-24) var(--sp-32) var(--sp-32); display: grid; gap: var(--sp-24); }
 
 @media (max-width: 960px) {
@@ -171,7 +171,7 @@ a { color: var(--primary); }
     transform: translateX(-100%); transition: transform .2s ease;
   }
   .shell.nav-open .sidebar { transform: none; box-shadow: 0 0 0 100vmax rgba(20,20,19,.35); }
-  .menu-btn { display: inline-flex; }
+  .btn.menu-btn { display: inline-flex; }
   .topbar, .content { padding-left: var(--sp-16); padding-right: var(--sp-16); }
 }
 
@@ -197,6 +197,8 @@ a { color: var(--primary); }
 
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); }
 .toolbar .grow { flex: 1 1 220px; }
+.toolbar > select, .toolbar > input:not(.grow), .toolbar > .field { width: auto; flex: 0 1 auto; }
+.toolbar > .field input, .toolbar > .field select { width: auto; }
 .spacer { flex: 1; }
 
 .btn {

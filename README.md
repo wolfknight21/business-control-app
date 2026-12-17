@@ -1,2 +1,84 @@
-# business-control-app
-Sistema de control de negocio: ventas, inventario, caja y reportes
+# Control de Negocio
+
+Sistema web para controlar ventas, inventario, compras, caja, gastos y reportes de un negocio, con usuarios por rol (Administrador, Cajero y Vendedor).
+
+Está hecho solo con HTML, CSS y JavaScript, sin frameworks ni compilación. Los datos se guardan en Supabase y la página se publica gratis en GitHub Pages.
+
+## Qué incluye
+
+**Fase 1: funciones principales**
+- Punto de venta: búsqueda o lector de códigos de barras, descuentos, promociones automáticas, IVA, cobro, cambio y comprobante para imprimir.
+- Productos: SKU, código de barras, precio, costo, margen, categoría, marca, fotografía, existencia mínima, vencimiento y garantía.
+- Entradas y salidas automáticas de inventario con historial de cada movimiento.
+- Compras a proveedores: factura, cantidades recibidas, costos y gastos asociados.
+- Caja: apertura, ingresos, retiros, gastos, recuento por denominación y cierre con diferencia.
+- Reportes por día, semana, mes y año: más vendidos, ganancias estimadas, compras, gastos, existencias y rentabilidad.
+- Descarga en Excel, CSV y PDF en todas las listas y reportes.
+
+**Fase 2: funciones administrativas**
+- Clientes con NIT, contacto e historial de compras.
+- Usuarios y roles con permisos distintos.
+- Gastos del negocio por categoría (alquiler, electricidad, transporte, etc.).
+- Devoluciones, cambios, reembolsos y garantías.
+- Promociones por porcentaje, monto, precio especial o "lleva N paga M", con fechas de inicio y fin.
+- Historial y auditoría automática de cada cambio.
+- Configuración del negocio: nombre, dirección, NIT, logotipo, moneda e impuestos.
+
+**Fase 3: seguridad**
+- Inicio de sesión obligatorio y cuentas nuevas inactivas hasta que un administrador las active.
+- Reglas de acceso por rol en la base de datos (RLS). La base de datos de Supabase está cifrada.
+- Copias de seguridad descargables y restauración.
+- Cierre de sesión por inactividad y bloqueo tras varios intentos fallidos.
+- Autorización para acciones sensibles: el administrador confirma con su contraseña y los demás roles envían una solicitud.
+- Registro de errores técnicos.
+
+Además: alertas de stock bajo, agotados y productos por vencer.
+
+**Pendiente:** facturación electrónica FEL (cuando el negocio esté registrado en el SAT) y las fases 4 y 6.
+
+## Puesta en marcha
+
+### 1. Crear la base de datos en Supabase
+1. Entra a tu proyecto en [supabase.com](https://supabase.com/dashboard).
+2. Abre **SQL Editor**, crea una consulta nueva y pega todo el contenido de [`supabase/schema.sql`](supabase/schema.sql).
+3. Presiona **Run**. Debe terminar sin errores. Si algún día cambia el archivo, se puede volver a ejecutar sin perder datos.
+
+### 2. Ajustar el inicio de sesión en Supabase
+En **Authentication**:
+- **Sign In / Providers → Email**: si quieres que los usuarios entren sin confirmar su correo, desactiva **Confirm email**. Si lo dejas activo, cada persona debe abrir el enlace que le llega por correo antes de entrar.
+- **URL Configuration → Site URL**: pon la dirección de GitHub Pages (paso 3), por ejemplo `https://wolfknight21.github.io/business-control-app/`. Así funcionan los enlaces para recuperar contraseña.
+
+### 3. Publicar en GitHub Pages
+1. En el repositorio, ve a **Settings → General → Danger Zone → Change visibility** y hazlo **público** (GitHub Pages gratis lo necesita).
+2. Ve a **Settings → Pages**. En **Source** elige **Deploy from a branch**, rama **main** y carpeta **/ (root)**. Guarda.
+3. En uno o dos minutos la página queda en `https://wolfknight21.github.io/business-control-app/`.
+
+### 4. Crear el administrador
+Abre la página, toca **Crear cuenta** y regístrate. **La primera cuenta queda como administrador.** Después crea a los demás usuarios desde **Usuarios y roles**.
+
+## Sobre la llave de Supabase
+`js/config.js` tiene la URL y la llave **publishable** de Supabase. Esa llave está hecha para ir en el navegador y es normal que se vea en un repositorio público. Lo que protege los datos son las reglas RLS de `schema.sql`. **Nunca** pongas aquí la llave `service_role` o `secret`.
+
+## Estructura
+```
+index.html            Página única de la aplicación
+css/styles.css        Estilos (basados en ClaudeDESIGN.md)
+js/app.js             Sesión, menú, roles e inactividad
+js/modules/*.js       Una pantalla por archivo
+js/export.js          Descargas en Excel, CSV y PDF
+js/xlsx.js            Generador de Excel sin librerías externas
+supabase/schema.sql   Tablas, reglas de seguridad y funciones
+vendor/               supabase-js, jsPDF y jsPDF-AutoTable
+docs/VERIFICACION.md  Lista para probar cada función
+```
+
+## Permisos por rol
+
+| Función | Administrador | Cajero | Vendedor |
+|---|---|---|---|
+| Punto de venta, ventas, clientes y devoluciones | Sí | Sí | Sí |
+| Caja, compras, proveedores, gastos y movimientos | Sí | Sí | No |
+| Reportes | Sí | Sí | No |
+| Productos, precios, categorías y promociones (editar) | Sí | No | No |
+| Anular ventas o eliminar registros | Sí | Con autorización | Con autorización |
+| Usuarios, configuración, auditoría, respaldos y errores | Sí | No | No |
