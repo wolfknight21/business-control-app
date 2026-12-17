@@ -816,6 +816,18 @@ create policy errors_select on error_log for select to authenticated using (is_a
 create policy errors_delete on error_log for delete to authenticated using (is_admin());
 
 -- ---------------------------------------------------------------------
+-- Permisos de tablas para la API de Supabase
+-- (los proyectos nuevos de Supabase ya no los dan por defecto; las reglas RLS
+-- de arriba siguen decidiendo qué filas puede ver o cambiar cada rol)
+-- ---------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant select on business_settings to anon;
+grant insert on error_log to anon;
+grant execute on function my_role(), is_active_user(), is_admin() to authenticated;
+
+-- ---------------------------------------------------------------------
 -- Permisos de ejecución de funciones
 -- ---------------------------------------------------------------------
 revoke execute on function create_sale(jsonb), void_sale(bigint, text), create_purchase(jsonb),
