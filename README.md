@@ -77,11 +77,12 @@ docs/VERIFICACION.md  Lista para probar cada función
 
 ## Permisos por rol
 
-| Función | Administrador | Cajero | Vendedor |
-|---|---|---|---|
-| Punto de venta, ventas, clientes y devoluciones | Sí | Sí | Sí |
-| Caja, compras, proveedores, gastos y movimientos | Sí | Sí | No |
-| Reportes | Sí | Sí | No |
-| Productos, precios, categorías y promociones (editar) | Sí | No | No |
-| Anular ventas o eliminar registros | Sí | Con autorización | Con autorización |
-| Usuarios, configuración, auditoría, respaldos y errores | Sí | No | No |
+| Función | Administrador | Supervisor | Cajero | Vendedor |
+|---|---|---|---|---|
+| Punto de venta, ventas, clientes y devoluciones | Sí | Sí | Sí | Sí |
+| Caja, compras, proveedores, gastos y movimientos | Sí | Sí | Sí | No |
+| Reportes | Sí | Sí | Sí | No |
+| Productos, categorías y promociones (editar) | Sí | Sí | No | No |
+| Crear y editar usuarios | Sí | Solo cajeros y vendedores | No | No |
+| Anular ventas o eliminar registros | Sí | Con autorización | Con autorización | Con autorización |
+| Configuración, autorizaciones, auditoría, respaldos y errores | Sí | No | No | No |

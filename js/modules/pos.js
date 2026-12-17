@@ -1,6 +1,6 @@
 // Punto de venta: agregar productos, descuentos, totales, cobro y comprobante
 import { sb, check } from '../supabase.js';
-import { state } from '../state.js';
+import { state, is } from '../state.js';
 import { esc, money, num, round2, toast, showError, debounce, modal } from '../ui.js';
 import { fetchAll, activePromotions } from '../data.js';
 import { showReceipt } from './receipt.js';
@@ -53,7 +53,7 @@ export async function render(root) {
   let category = '';
 
   root.innerHTML = `
-    ${session ? '' : '<div class="alert alert-warning">No hay una caja abierta. Puedes vender, pero el efectivo no se sumará a ninguna caja. Ábrela en <a href="#/caja">Caja</a>.</div>'}
+    ${session ? '' : '<div class="alert alert-warning">No hay una caja abierta. Puedes vender, pero el efectivo no se sumará a ninguna caja. ' + (is('vendedor') ? 'Pide a un cajero que la abra.' : 'Ábrela en <a href="#/caja">Caja</a>.') + '</div>'}
     <div class="pos">
       <div class="grid" style="gap:12px">
         <div class="toolbar">

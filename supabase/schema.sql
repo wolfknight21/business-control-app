@@ -10,8 +10,10 @@ create extension if not exists pgcrypto;
 -- Tipos
 -- ---------------------------------------------------------------------
 do $$ begin
-  create type app_role as enum ('admin', 'vendedor', 'cajero');
+  create type app_role as enum ('admin', 'vendedor', 'cajero', 'supervisor');
 exception when duplicate_object then null; end $$;
+-- Rol Supervisor: maneja la operación y crea o edita cajeros y vendedores
+alter type app_role add value if not exists 'supervisor';
 
 -- ---------------------------------------------------------------------
 -- Perfiles de usuario (uno por cada cuenta de Supabase Auth)
@@ -65,6 +67,18 @@ $$;
 create or replace function is_admin() returns boolean
 language sql stable security definer set search_path = public as $$
   select coalesce(my_role() = 'admin', false)
+$$;
+
+-- ¿El usuario activo tiene alguno de estos roles?
+create or replace function has_role(variadic roles text[]) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(my_role()::text = any(roles), false)
+$$;
+
+-- Administrador o supervisor
+create or replace function is_manager() returns boolean
+language sql stable security definer set search_path = public as $$
+  select has_role('admin', 'supervisor')
 $$;
 
 -- ---------------------------------------------------------------------
@@ -424,7 +438,7 @@ begin
   if not is_active_user() then raise exception 'Usuario sin acceso'; end if;
   if my_role() = 'vendedor' then raise exception 'No tienes permiso para mover existencias'; end if;
   if p_quantity < 0 then raise exception 'La cantidad no puede ser negativa'; end if;
-  if my_role() <> 'admin' and p_type = 'ajuste' then raise exception 'Solo un administrador puede ajustar existencias'; end if;
+  if not is_manager() and p_type = 'ajuste' then raise exception 'Solo un administrador puede ajustar existencias'; end if;
   if p_type = 'entrada' then
     update products set stock = stock + p_quantity where id = p_product_id returning stock into new_stock;
   elsif p_type = 'salida' then
@@ -552,7 +566,7 @@ declare
   v_extra numeric := coalesce((p_purchase->>'extra_costs')::numeric, 0);
 begin
   if not is_active_user() then raise exception 'Usuario sin acceso'; end if;
-  if my_role() not in ('admin', 'cajero') then raise exception 'No tienes permiso para registrar compras'; end if;
+  if not has_role('admin', 'supervisor', 'cajero') then raise exception 'No tienes permiso para registrar compras'; end if;
 
   insert into purchases (supplier_id, invoice_number, purchase_date, extra_costs, notes)
   values (
@@ -747,7 +761,10 @@ end $$;
 
 -- Perfiles: cada quien ve el suyo; el administrador ve y edita todos
 create policy profiles_select on profiles for select to authenticated using (id = auth.uid() or is_active_user());
-create policy profiles_admin_update on profiles for update to authenticated using (is_admin()) with check (is_admin());
+-- El supervisor solo puede editar cajeros y vendedores, y no puede subirlos de rol
+create policy profiles_admin_update on profiles for update to authenticated
+  using (is_admin() or (has_role('supervisor') and role::text in ('cajero', 'vendedor') and id <> auth.uid()))
+  with check (is_admin() or (has_role('supervisor') and role::text in ('cajero', 'vendedor')));
 create policy profiles_admin_delete on profiles for delete to authenticated using (is_admin() and id <> auth.uid());
 
 -- Configuración: la leen todos los usuarios activos, solo el administrador la cambia
@@ -760,8 +777,8 @@ declare t text;
 begin
   foreach t in array array['categories','brands','products','promotions','promotion_products'] loop
     execute format('create policy %1$s_select on %1$s for select to authenticated using (is_active_user())', t);
-    execute format('create policy %1$s_insert on %1$s for insert to authenticated with check (is_admin())', t);
-    execute format('create policy %1$s_update on %1$s for update to authenticated using (is_admin()) with check (is_admin())', t);
+    execute format('create policy %1$s_insert on %1$s for insert to authenticated with check (is_manager())', t);
+    execute format('create policy %1$s_update on %1$s for update to authenticated using (is_manager()) with check (is_manager())', t);
     execute format('create policy %1$s_delete on %1$s for delete to authenticated using (is_admin())', t);
   end loop;
 end $$;
@@ -778,18 +795,18 @@ declare t text;
 begin
   foreach t in array array['suppliers','purchases','purchase_items','expenses'] loop
     execute format('create policy %1$s_select on %1$s for select to authenticated using (is_active_user())', t);
-    execute format('create policy %1$s_insert on %1$s for insert to authenticated with check (my_role() in (''admin'',''cajero''))', t);
-    execute format('create policy %1$s_update on %1$s for update to authenticated using (my_role() in (''admin'',''cajero'')) with check (my_role() in (''admin'',''cajero''))', t);
+    execute format('create policy %1$s_insert on %1$s for insert to authenticated with check (has_role(''admin'',''supervisor'',''cajero''))', t);
+    execute format('create policy %1$s_update on %1$s for update to authenticated using (has_role(''admin'',''supervisor'',''cajero'')) with check (has_role(''admin'',''supervisor'',''cajero''))', t);
     execute format('create policy %1$s_delete on %1$s for delete to authenticated using (is_admin())', t);
   end loop;
 end $$;
 
 -- Caja: administrador y cajero abren y registran movimientos; todos los activos consultan
 create policy cash_sessions_select on cash_sessions for select to authenticated using (is_active_user());
-create policy cash_sessions_insert on cash_sessions for insert to authenticated with check (my_role() in ('admin','cajero'));
+create policy cash_sessions_insert on cash_sessions for insert to authenticated with check (has_role('admin','supervisor','cajero'));
 create policy cash_sessions_update on cash_sessions for update to authenticated using (is_admin()) with check (is_admin());
 create policy cash_movements_select on cash_movements for select to authenticated using (is_active_user());
-create policy cash_movements_insert on cash_movements for insert to authenticated with check (my_role() in ('admin','cajero'));
+create policy cash_movements_insert on cash_movements for insert to authenticated with check (has_role('admin','supervisor','cajero'));
 create policy cash_movements_delete on cash_movements for delete to authenticated using (is_admin());
 
 -- Ventas, inventario y devoluciones: se escriben solo por las funciones RPC
@@ -826,7 +843,7 @@ grant select, insert, update, delete on all tables in schema public to authentic
 grant usage, select on all sequences in schema public to authenticated;
 grant select on business_settings to anon;
 grant insert on error_log to anon;
-grant execute on function my_role(), is_active_user(), is_admin() to authenticated;
+grant execute on function my_role(), is_active_user(), is_admin(), is_manager(), has_role(text[]) to authenticated;
 
 -- ---------------------------------------------------------------------
 -- Permisos de ejecución de funciones
@@ -852,8 +869,8 @@ drop policy if exists "images_write" on storage.objects;
 drop policy if exists "images_update" on storage.objects;
 drop policy if exists "images_delete" on storage.objects;
 create policy "images_read" on storage.objects for select using (bucket_id = 'images');
-create policy "images_write" on storage.objects for insert to authenticated with check (bucket_id = 'images' and public.is_admin());
-create policy "images_update" on storage.objects for update to authenticated using (bucket_id = 'images' and public.is_admin());
+create policy "images_write" on storage.objects for insert to authenticated with check (bucket_id = 'images' and public.is_manager());
+create policy "images_update" on storage.objects for update to authenticated using (bucket_id = 'images' and public.is_manager());
 create policy "images_delete" on storage.objects for delete to authenticated using (bucket_id = 'images' and public.is_admin());
 
 -- ---------------------------------------------------------------------

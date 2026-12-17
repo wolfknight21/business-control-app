@@ -46,14 +46,14 @@ export async function render(root) {
     </div>
     ${pending ? `<div class="alert alert-warning">Tienes ${pending} solicitud${pending === 1 ? '' : 'es'} de autorización pendiente${pending === 1 ? '' : 's'}. <a href="#/autorizaciones">Revisar</a></div>` : ''}
     ${out.length ? `<div class="alert alert-danger">${out.length} producto${out.length === 1 ? ' está agotado' : 's están agotados'}. <a href="#/productos?filtro=bajo">Ver productos</a></div>` : ''}
-    ${!cash && is('admin', 'cajero') ? '<div class="alert">La caja está cerrada. <a href="#/caja">Abrir caja</a></div>' : ''}
+    ${!cash && is('admin', 'supervisor', 'cajero') ? '<div class="alert">La caja está cerrada. <a href="#/caja">Abrir caja</a></div>' : ''}
     <div class="grid grid-4">
       <div class="card stat"><span class="label-caps">Vendido hoy</span><span class="stat-value">${money(todayTotal)}</span><span class="stat-note">${todaySales.length} venta${todaySales.length === 1 ? '' : 's'}</span></div>
       <div class="card stat"><span class="label-caps">Ganancia estimada hoy</span><span class="stat-value">${money(todayProfit)}</span><span class="stat-note">Sin impuestos ni gastos</span></div>
       <div class="card stat"><span class="label-caps">Stock bajo</span><span class="stat-value" style="color:${low.length ? 'var(--warning)' : 'inherit'}">${low.length}</span><span class="stat-note">${out.length} agotado${out.length === 1 ? '' : 's'}</span></div>
       <div class="card stat"><span class="label-caps">Caja</span><span class="stat-value">${cash ? 'Abierta' : 'Cerrada'}</span><span class="stat-note">${cash ? 'Desde ' + fmtDate(cash.opened_at, true) : '—'}</span></div>
     </div>
-    <div class="card"><div class="card-head"><h3>Ventas de los últimos 14 días</h3>${is('admin', 'cajero') ? '<a class="btn btn-sm" href="#/reportes">Ver reportes</a>' : ''}</div>${barChart(days)}</div>
+    <div class="card"><div class="card-head"><h3>Ventas de los últimos 14 días</h3>${is('admin', 'supervisor', 'cajero') ? '<a class="btn btn-sm" href="#/reportes">Ver reportes</a>' : ''}</div>${barChart(days)}</div>
     <div class="grid grid-2">
       <div class="card"><div class="card-head"><h3>Alertas de inventario</h3><a class="btn btn-sm" href="#/productos?filtro=bajo">Ver todo</a></div>
         ${tableHtml([

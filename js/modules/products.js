@@ -3,7 +3,7 @@ import { sb, check } from '../supabase.js';
 import { crudPage } from '../crud.js';
 import { esc, money, num, tag, modal, formFields, readFields, validate, toast, showError, fmtDate } from '../ui.js';
 import { fetchAll, lookup } from '../data.js';
-import { is, isAdmin } from '../state.js';
+import { is, isAdmin, isManager } from '../state.js';
 import { refreshBadges } from '../app.js';
 
 export function stockTag(p) {
@@ -47,8 +47,8 @@ export async function render(root, { actions, params }) {
   await crudPage(root, actions, {
     table: 'products', title: 'Productos', singular: 'producto', newLabel: 'Nuevo producto',
     order: 'name', ascending: true,
-    canCreate: () => isAdmin(),
-    canEdit: () => isAdmin(),
+    canCreate: () => isManager(),
+    canEdit: () => isManager(),
     canDelete: () => isAdmin(),
     searchKeys: ['name', 'sku', 'barcode', (r) => catName[r.category_id], (r) => brandName[r.brand_id]],
     filters: `
@@ -87,7 +87,7 @@ export async function render(root, { actions, params }) {
       { key: 'expires_at', label: 'Vence', hidden: true, export: (r) => r.expires_at || '' }
     ],
     fields,
-    extraActions: () => (is('admin', 'cajero') ? '<button class="btn btn-sm" data-act="stock">Existencia</button>' : ''),
+    extraActions: () => (is('admin', 'supervisor', 'cajero') ? '<button class="btn btn-sm" data-act="stock">Existencia</button>' : ''),
     onAction: async (act, row, reload) => { if (act === 'stock') adjustStock(row, reload); },
     beforeSave: async (values, row) => {
       const v = { ...values };
@@ -114,7 +114,7 @@ export async function render(root, { actions, params }) {
 function adjustStock(p, reload) {
   const fields = [
     { name: 'type', label: 'Tipo de movimiento', type: 'select', required: true, empty: false, options: [
-      ['entrada', 'Entrada (suma)'], ['salida', 'Salida (resta)'], ...(isAdmin() ? [['ajuste', 'Ajuste (fija la existencia exacta)']] : [])] },
+      ['entrada', 'Entrada (suma)'], ['salida', 'Salida (resta)'], ...(isManager() ? [['ajuste', 'Ajuste (fija la existencia exacta)']] : [])] },
     { name: 'quantity', label: 'Cantidad', type: 'number', step: '0.01', min: 0, required: true },
     { name: 'reason', label: 'Motivo', required: true, full: true, placeholder: 'Ej. producto dañado, conteo físico, regalo' }
   ];

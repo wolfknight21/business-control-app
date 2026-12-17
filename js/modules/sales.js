@@ -64,7 +64,7 @@ export async function render(root) {
     list.innerHTML = tableHtml(columns, data, {
       empty: 'No hay ventas en este periodo.',
       actions: (r) => `<button class="btn btn-sm" data-act="ver">Comprobante</button>
-        ${r.status === 'completada' && is('admin', 'cajero', 'vendedor') ? '<button class="btn btn-sm btn-danger" data-act="anular">Anular</button>' : ''}`
+        ${r.status === 'completada' && is('admin', 'supervisor', 'cajero', 'vendedor') ? '<button class="btn btn-sm btn-danger" data-act="anular">Anular</button>' : ''}`
     });
     list.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', async () => {
       const r = data[Number(b.closest('tr').dataset.i)];
