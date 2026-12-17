@@ -157,5 +157,4 @@ La primera versión, hecha solo con HTML, CSS y JavaScript sin framework, quedó
 - **Ejecutar `supabase/migracion-03-respaldos.sql` y `supabase/migracion-04-autorizaciones.sql`** en el SQL Editor de Supabase. Sin la 03, restaurar una copia deja el sistema sin facturas. Sin la 04, alguien con conocimientos técnicos podría crear una solicitud que aparezca como aprobada.
 - **Conectar las facturas con el SAT (FEL)** cuando el negocio tenga certificador. Las facturas ya guardan los campos que se van a necesitar (UUID, serie y número FEL).
 - **Fases 4 y 6 del documento** quedaron fuera de este borrador, salvo las alertas de stock bajo.
-- **Borrar los datos de prueba** antes de cargar datos reales: productos, ventas y cuentas `prueba.*@negocio-prueba.com`. El script está en `limpiar-pruebas.sql`, en los archivos del proyecto.
-- **Agregar al segundo colaborador** al repositorio en Settings → Collaborators.
+- **Borrar los datos de prueba** antes de cargar datos reales: productos, ventas y cuentas `prueba.*@negocio-prueba.com`. Primero `supabase/limpiar-pruebas.sql` deja el sistema vacío. Después puedes cargar los datos de ejemplo con `supabase/datos-demo.sql`, o empezar directamente con los reales.
