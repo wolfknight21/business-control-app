@@ -153,6 +153,7 @@ La primera versión, hecha solo con HTML, CSS y JavaScript sin framework, quedó
 - Reportes por periodo con descargas en Excel, CSV y PDF.
 
 ## Pendiente
+- **Configurar un servicio de correo propio (SMTP) en Supabase** antes de usar el sistema con empleados. El correo que trae Supabase de fábrica solo envía a las direcciones del equipo del proyecto y unos pocos mensajes por hora, así que "Restablecer contraseña" y los avisos de registro no les llegarían a los demás. Se configura en Supabase > Authentication > Emails > SMTP Settings con un servicio como Resend o Brevo.
 - **Ejecutar `supabase/migracion-03-respaldos.sql` y `supabase/migracion-04-autorizaciones.sql`** en el SQL Editor de Supabase. Sin la 03, restaurar una copia deja el sistema sin facturas. Sin la 04, alguien con conocimientos técnicos podría crear una solicitud que aparezca como aprobada.
 - **Conectar las facturas con el SAT (FEL)** cuando el negocio tenga certificador. Las facturas ya guardan los campos que se van a necesitar (UUID, serie y número FEL).
 - **Fases 4 y 6 del documento** quedaron fuera de este borrador, salvo las alertas de stock bajo.

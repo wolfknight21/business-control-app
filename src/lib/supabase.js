@@ -30,6 +30,8 @@ export function translateError(msg) {
     [/duplicate key/i, 'Ese registro ya existe.'],
     [/violates foreign key/i, 'Este registro está en uso en otra parte del sistema.'],
     [/Failed to fetch|NetworkError/i, 'No hay conexión con el servidor.'],
+    [/Email address .* is invalid/i, 'Ese correo no puede recibir mensajes: el dominio no existe o no acepta correos. Revisa que esté bien escrito.'],
+    [/Email address not authorized/i, 'Supabase todavía no puede enviar correos a esa dirección. Hay que configurar un servicio de correo propio en Supabase (ver el README).'],
     [/rate limit/i, 'Demasiados intentos. Espera un momento y vuelve a intentar.']
   ];
   for (const [re, text] of map) if (re.test(msg)) return text;
