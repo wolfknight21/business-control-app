@@ -1,7 +1,7 @@
 // Comprobante de venta para imprimir
-import { sb, check } from '../supabase.js?v=mxrzijro';
-import { state } from '../state.js?v=mxrzijro';
-import { esc, money, num, fmtDate, modal } from '../ui.js?v=mxrzijro';
+import { sb, check } from '../supabase.js?v=mxrzm7hl';
+import { state } from '../state.js?v=mxrzm7hl';
+import { esc, money, num, fmtDate, modal } from '../ui.js?v=mxrzm7hl';
 
 export async function receiptHtml(saleId) {
   const sale = check(await sb.from('sales').select('*, sale_items(*)').eq('id', saleId).single());

@@ -81,6 +81,8 @@ docs/VERIFICACION.md  Lista para probar cada función
 |---|---|---|---|---|
 | Punto de venta, ventas, clientes y devoluciones | Sí | Sí | Sí | Sí |
 | Caja, compras, proveedores, gastos y movimientos | Sí | Sí | Sí | No |
+| Emitir facturas e imprimirlas en PDF | Sí | Sí | Sí | No |
+| Anular facturas | Sí | Con autorización | Con autorización | No |
 | Reportes | Sí | Sí | Sí | No |
 | Productos, categorías y promociones (editar) | Sí | Sí | No | No |
 | Crear y editar usuarios | Sí | Solo cajeros y vendedores | No | No |

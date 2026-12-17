@@ -1,4 +1,4 @@
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=mxrzijro';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=mxrzm7hl';
 
 export const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, storageKey: 'cn-auth' }

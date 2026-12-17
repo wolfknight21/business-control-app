@@ -1,7 +1,7 @@
 // Proveedores
-import { crudPage } from '../crud.js?v=mxrzijro';
-import { esc } from '../ui.js?v=mxrzijro';
-import { isAdmin } from '../state.js?v=mxrzijro';
+import { crudPage } from '../crud.js?v=mxrzm7hl';
+import { esc } from '../ui.js?v=mxrzm7hl';
+import { isAdmin } from '../state.js?v=mxrzm7hl';
 
 export async function render(root, { actions }) {
   await crudPage(root, actions, {

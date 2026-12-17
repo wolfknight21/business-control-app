@@ -1,10 +1,10 @@
 // Historial de ventas: consulta, comprobante y anulación
-import { sb, check } from '../supabase.js?v=mxrzijro';
-import { esc, money, fmtDate, tag, tableHtml, debounce, showError, toast, today } from '../ui.js?v=mxrzijro';
-import { exportButtons, bindExport } from '../export.js?v=mxrzijro';
-import { profilesMap, sensitiveAction } from '../data.js?v=mxrzijro';
-import { showReceipt } from './receipt.js?v=mxrzijro';
-import { is } from '../state.js?v=mxrzijro';
+import { sb, check } from '../supabase.js?v=mxrzm7hl';
+import { esc, money, fmtDate, tag, tableHtml, debounce, showError, toast, today } from '../ui.js?v=mxrzm7hl';
+import { exportButtons, bindExport } from '../export.js?v=mxrzm7hl';
+import { profilesMap, sensitiveAction } from '../data.js?v=mxrzm7hl';
+import { showReceipt } from './receipt.js?v=mxrzm7hl';
+import { is } from '../state.js?v=mxrzm7hl';
 
 export async function render(root) {
   const users = await profilesMap();
@@ -22,6 +22,7 @@ export async function render(root) {
     <div data-list><div class="loading">Cargando…</div></div>`;
 
   let rows = [];
+  let invoiced = {}; // sale_id -> invoice id
   const columns = [
     { key: 'number', label: 'No.', render: (r) => `<span class="mono">#${r.number}</span>`, export: (r) => r.number },
     { key: 'created_at', label: 'Fecha', render: (r) => fmtDate(r.created_at, true), export: (r) => fmtDate(r.created_at, true) },
@@ -50,6 +51,11 @@ export async function render(root) {
     if (to) q = q.lte('created_at', new Date(to + 'T23:59:59').toISOString());
     if (st) q = q.eq('status', st);
     rows = check(await q);
+    invoiced = {};
+    if (is('admin', 'supervisor', 'cajero') && rows.length) {
+      const { data } = await sb.from('invoices').select('id, sale_id').eq('status', 'emitida').not('sale_id', 'is', null).in('sale_id', rows.slice(0, 300).map((r) => r.id));
+      (data || []).forEach((i) => { invoiced[i.sale_id] = i.id; });
+    }
     draw();
   }
 
@@ -65,12 +71,17 @@ export async function render(root) {
     list.innerHTML = tableHtml(columns, data, {
       empty: 'No hay ventas en este periodo.',
       actions: (r) => `<button class="btn btn-sm" data-act="ver">Comprobante</button>
+        ${r.status === 'completada' && is('admin', 'supervisor', 'cajero') ? `<button class="btn btn-sm" data-act="facturar">${invoiced[r.id] ? 'Ver factura' : 'Facturar'}</button>` : ''}
         ${r.status === 'completada' && is('admin', 'supervisor', 'cajero', 'vendedor') ? '<button class="btn btn-sm btn-danger" data-act="anular">Anular</button>' : ''}`
     });
     list.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', async () => {
       const r = data[Number(b.closest('tr').dataset.i)];
       try {
         if (b.dataset.act === 'ver') await showReceipt(r.id);
+        else if (b.dataset.act === 'facturar') {
+          if (invoiced[r.id]) { const { invoicePdf } = await import('../invoice-pdf.js?v=mxrzm7hl'); await invoicePdf(invoiced[r.id], { mode: 'print' }); }
+          else location.hash = `#/facturas?venta=${r.number}`;
+        }
         else {
           const done = await sensitiveAction({
             action: 'anular_venta', entity: 'sales', entityId: r.id,

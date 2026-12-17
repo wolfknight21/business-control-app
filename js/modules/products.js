@@ -1,10 +1,10 @@
 // Productos: registro, imagen, precios, costos, existencias y alertas
-import { sb, check } from '../supabase.js?v=mxrzijro';
-import { crudPage } from '../crud.js?v=mxrzijro';
-import { esc, money, num, tag, modal, formFields, readFields, validate, toast, showError, fmtDate } from '../ui.js?v=mxrzijro';
-import { fetchAll, lookup } from '../data.js?v=mxrzijro';
-import { is, isAdmin, isManager } from '../state.js?v=mxrzijro';
-import { refreshBadges } from '../app.js?v=mxrzijro';
+import { sb, check } from '../supabase.js?v=mxrzm7hl';
+import { crudPage } from '../crud.js?v=mxrzm7hl';
+import { esc, money, num, tag, modal, formFields, readFields, validate, toast, showError, fmtDate } from '../ui.js?v=mxrzm7hl';
+import { fetchAll, lookup } from '../data.js?v=mxrzm7hl';
+import { is, isAdmin, isManager } from '../state.js?v=mxrzm7hl';
+import { refreshBadges } from '../app.js?v=mxrzm7hl';
 
 export function stockTag(p) {
   const s = Number(p.stock), m = Number(p.min_stock);

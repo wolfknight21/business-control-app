@@ -1,9 +1,9 @@
 // Copias de seguridad y restauración
-import { sb, check } from '../supabase.js?v=mxrzijro';
-import { esc, fmtDate, modal, toast, showError, promptDialog, num } from '../ui.js?v=mxrzijro';
-import { download, exportXLSX } from '../export.js?v=mxrzijro';
-import { fetchPaged } from '../data.js?v=mxrzijro';
-import { reauth } from '../app.js?v=mxrzijro';
+import { sb, check } from '../supabase.js?v=mxrzm7hl';
+import { esc, fmtDate, modal, toast, showError, promptDialog, num } from '../ui.js?v=mxrzm7hl';
+import { download, exportXLSX } from '../export.js?v=mxrzm7hl';
+import { fetchPaged } from '../data.js?v=mxrzm7hl';
+import { reauth } from '../app.js?v=mxrzm7hl';
 
 const TABLES = [
   ['business_settings', 'Configuración'], ['profiles', 'Usuarios'], ['categories', 'Categorías'], ['brands', 'Marcas'],
@@ -11,7 +11,7 @@ const TABLES = [
   ['purchase_items', 'Detalle de compras'], ['cash_sessions', 'Cajas'], ['cash_movements', 'Movimientos de caja'],
   ['promotions', 'Promociones'], ['promotion_products', 'Productos en promoción'], ['sales', 'Ventas'],
   ['sale_items', 'Detalle de ventas'], ['expenses', 'Gastos'], ['returns', 'Devoluciones'], ['return_items', 'Detalle de devoluciones'],
-  ['stock_movements', 'Movimientos de inventario'], ['approval_requests', 'Autorizaciones'], ['audit_log', 'Auditoría'], ['error_log', 'Errores']
+  ['stock_movements', 'Movimientos de inventario'], ['invoices', 'Facturas'], ['invoice_items', 'Detalle de facturas'], ['approval_requests', 'Autorizaciones'], ['audit_log', 'Auditoría'], ['error_log', 'Errores']
 ];
 const LAST_KEY = 'cn-last-backup';
 
@@ -20,7 +20,8 @@ async function collect(progress) {
   for (const [t, label] of TABLES) {
     progress?.(label);
     const order = t === 'promotion_products' ? 'promotion_id' : t === 'business_settings' ? 'id' : t === 'profiles' ? 'created_at' : 'id';
-    tables[t] = await fetchPaged(() => sb.from(t).select('*').order(order));
+    try { tables[t] = await fetchPaged(() => sb.from(t).select('*').order(order)); }
+    catch (e) { if (t.startsWith('invoice')) continue; throw e; } // facturas: solo si ya se corrió la migración 02
   }
   return tables;
 }

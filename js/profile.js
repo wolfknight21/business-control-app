@@ -1,8 +1,8 @@
 // Perfil del usuario activo: foto, nombre y contraseña
-import { sb, check } from './supabase.js?v=mxrzijro';
-import { state, ROLE_LABEL } from './state.js?v=mxrzijro';
-import { esc, modal, toast, showError } from './ui.js?v=mxrzijro';
-import { uploadImage } from './data.js?v=mxrzijro';
+import { sb, check } from './supabase.js?v=mxrzm7hl';
+import { state, ROLE_LABEL } from './state.js?v=mxrzm7hl';
+import { esc, modal, toast, showError } from './ui.js?v=mxrzm7hl';
+import { uploadImage } from './data.js?v=mxrzm7hl';
 
 export function initials(p) {
   const n = (p?.full_name || p?.email || '?').trim().split(/\s+/);
@@ -66,7 +66,7 @@ export async function saveMyProfile({ full_name = null, avatar_url = null }) {
   check(await sb.rpc('update_my_profile', { p_full_name: full_name, p_avatar_url: avatar_url }));
   if (full_name) state.profile.full_name = full_name;
   if (avatar_url !== null) state.profile.avatar_url = avatar_url;
-  const { renderUserBox } = await import('./app.js?v=mxrzijro');
+  const { renderUserBox } = await import('./app.js?v=mxrzm7hl');
   renderUserBox();
 }
 

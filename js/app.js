@@ -1,8 +1,8 @@
 // Punto de entrada: sesión, navegación y protección de la sesión
-import { sb, check, translateError } from './supabase.js?v=mxrzijro';
-import { state, ROLE_LABEL, is } from './state.js?v=mxrzijro';
-import { esc, toast, showError, $ } from './ui.js?v=mxrzijro';
-import { installErrorHandlers, logError } from './logger.js?v=mxrzijro';
+import { sb, check, translateError } from './supabase.js?v=mxrzm7hl';
+import { state, ROLE_LABEL, is } from './state.js?v=mxrzm7hl';
+import { esc, toast, showError, $ } from './ui.js?v=mxrzm7hl';
+import { installErrorHandlers, logError } from './logger.js?v=mxrzm7hl';
 
 installErrorHandlers();
 
@@ -23,6 +23,7 @@ const ROUTES = [
   { path: 'inicio', label: 'Inicio', roles: ['admin', 'supervisor', 'cajero', 'vendedor'], mod: 'dashboard' },
   { path: 'vender', label: 'Punto de venta', roles: ['admin', 'supervisor', 'cajero', 'vendedor'], mod: 'pos' },
   { path: 'ventas', label: 'Ventas', roles: ['admin', 'supervisor', 'cajero', 'vendedor'], mod: 'sales' },
+  { path: 'facturas', label: 'Facturas', roles: ['admin', 'supervisor', 'cajero'], mod: 'invoices' },
   { path: 'caja', label: 'Caja', roles: ['admin', 'supervisor', 'cajero'], mod: 'cash' },
   { path: 'devoluciones', label: 'Devoluciones', roles: ['admin', 'supervisor', 'cajero', 'vendedor'], mod: 'returns' },
   { group: 'Inventario' },
@@ -239,7 +240,7 @@ function renderShell() {
   </div>`;
   renderNav();
   renderUserBox();
-  $('#user-box').addEventListener('click', async () => (await import('./profile.js?v=mxrzijro')).openProfile());
+  $('#user-box').addEventListener('click', async () => (await import('./profile.js?v=mxrzm7hl')).openProfile());
   $('#logout').addEventListener('click', async () => { await sb.auth.signOut(); renderAuth('login'); });
   $('#menu-btn').addEventListener('click', () => $('#shell').classList.toggle('nav-open'));
   $('#shell').addEventListener('click', (e) => {
@@ -251,7 +252,7 @@ function renderShell() {
 export async function renderUserBox() {
   const box = $('#user-box');
   if (!box) return;
-  const { avatarHtml } = await import('./profile.js?v=mxrzijro');
+  const { avatarHtml } = await import('./profile.js?v=mxrzm7hl');
   const p = state.profile;
   box.innerHTML = `${avatarHtml(p, 36)}<span class="user-box-text"><strong>${esc(p.full_name || p.email)}</strong><span class="label-caps">${ROLE_LABEL[p.role]}</span></span>`;
 }
@@ -304,7 +305,7 @@ async function route() {
   view.innerHTML = '<div class="loading">Cargando…</div>';
   document.title = `${r.label} · ${state.settings.business_name}`;
   try {
-    const mod = await import(`./modules/${r.mod}.js?v=mxrzijro`);
+    const mod = await import(`./modules/${r.mod}.js?v=mxrzm7hl`);
     if (token !== renderToken) return;
     // Cada pantalla recibe su propio contenedor: al cambiar de pantalla queda desconectado
     const holder = document.createElement('div');

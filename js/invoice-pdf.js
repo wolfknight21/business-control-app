@@ -1,7 +1,7 @@
 // Factura en PDF con los datos que define el administrador en Configuración
-import { sb, check } from './supabase.js?v=mxrzijro';
-import { state } from './state.js?v=mxrzijro';
-import { money } from './ui.js?v=mxrzijro';
+import { sb, check } from './supabase.js?v=mxrzm7hl';
+import { state } from './state.js?v=mxrzm7hl';
+import { money } from './ui.js?v=mxrzm7hl';
 
 const UNI = ['', 'UNO', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE', 'OCHO', 'NUEVE', 'DIEZ', 'ONCE', 'DOCE', 'TRECE', 'CATORCE', 'QUINCE', 'DIECISÉIS', 'DIECISIETE', 'DIECIOCHO', 'DIECINUEVE', 'VEINTE', 'VEINTIUNO', 'VEINTIDÓS', 'VEINTITRÉS', 'VEINTICUATRO', 'VEINTICINCO', 'VEINTISÉIS', 'VEINTISIETE', 'VEINTIOCHO', 'VEINTINUEVE'];
 const DEC = ['', '', '', 'TREINTA', 'CUARENTA', 'CINCUENTA', 'SESENTA', 'SETENTA', 'OCHENTA', 'NOVENTA'];
@@ -46,9 +46,43 @@ async function imageData(url) {
   } catch { return null; }
 }
 
-export async function invoicePdf(invoiceId, { download = true } = {}) {
+// mode: 'download' guarda el archivo, 'print' lo abre listo para imprimir
+export async function invoicePdf(invoiceId, { mode = 'download' } = {}) {
   const inv = check(await sb.from('invoices').select('*, invoice_items(*)').eq('id', invoiceId).single());
-  const s = state.settings;
+  inv.invoice_items.sort((a, b) => a.id - b.id);
+  return output(await build(inv, state.settings), inv, mode);
+}
+
+// Ejemplo con los datos que el administrador está editando en Configuración
+export async function samplePdf(s) {
+  const items = [
+    { description: 'Producto de ejemplo', quantity: 2, unit_price: 25, discount: 0, total: 50 },
+    { description: 'Otro producto de ejemplo', quantity: 1, unit_price: 80, discount: 5, total: 75 }
+  ];
+  const total = 125, rate = Number(s.tax_rate || 0) / 100;
+  const tax = s.prices_include_tax ? Math.round((total - total / (1 + rate)) * 100) / 100 : Math.round(total * rate * 100) / 100;
+  const inv = {
+    series: s.invoice_series || 'A', number: s.invoice_next_number || 1, issue_date: new Date().toISOString().slice(0, 10),
+    customer_nit: 'CF', customer_name: 'Consumidor final', customer_address: 'Ciudad', notes: '',
+    subtotal: 130, discount: 5, tax, total: s.prices_include_tax ? total : total + tax,
+    status: 'emitida', fel_status: 'pendiente', invoice_items: items
+  };
+  return output(await build(inv, s), inv, 'print');
+}
+
+function output(doc, inv, mode) {
+  const name = `factura-${inv.series}-${String(inv.number).padStart(6, '0')}.pdf`;
+  if (mode === 'print') {
+    doc.autoPrint();
+    const url = URL.createObjectURL(doc.output('blob'));
+    const w = window.open(url, '_blank');
+    if (!w) doc.save(name);
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } else doc.save(name);
+  return doc;
+}
+
+async function build(inv, s) {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'pt', format: 'letter' });
   const W = doc.internal.pageSize.getWidth();
@@ -90,12 +124,12 @@ export async function invoicePdf(invoiceId, { download = true } = {}) {
   doc.setFontSize(8); doc.setTextColor(...muted);
   doc.text('NIT', 52, y + 14); doc.text('NOMBRE', 160, y + 14); doc.text('DIRECCIÓN', 52, y + 34);
   doc.setFontSize(10); doc.setTextColor(...ink);
-  doc.text(inv.customer_nit, 74, y + 14); doc.text(inv.customer_name, 200, y + 14); doc.text(inv.customer_address, 104, y + 34);
+  doc.text(String(inv.customer_nit), 74, y + 14); doc.text(String(inv.customer_name), 200, y + 14, { maxWidth: W - 250 }); doc.text(String(inv.customer_address), 104, y + 34, { maxWidth: W - 160 });
   y += 64;
 
   doc.autoTable({
     startY: y,
-    head: [['Cant.', 'Descripción', 'Precio unitario', 'Descuento', 'Total']],
+    head: [['Cant.', 'Descripción', 'Precio unitario', 'Descuento', 'Total'].map((t, i) => ({ content: t, styles: { halign: i === 1 ? 'left' : 'right' } }))],
     body: inv.invoice_items.map((i) => [Number(i.quantity).toLocaleString('es-GT'), i.description, money(i.unit_price), Number(i.discount) ? money(i.discount) : '', money(i.total)]),
     styles: { font: 'helvetica', fontSize: 9, cellPadding: 5, textColor: [17, 24, 39], lineColor: [230, 227, 218], lineWidth: 0.5 },
     headStyles: { fillColor: ink, textColor: [250, 249, 246] },
@@ -140,7 +174,5 @@ export async function invoicePdf(invoiceId, { download = true } = {}) {
     doc.text('ANULADA', W / 2, H / 2, { align: 'center', angle: 30 });
   }
 
-  const name = `factura-${inv.series}-${String(inv.number).padStart(6, '0')}.pdf`;
-  if (download) doc.save(name);
   return doc;
 }
