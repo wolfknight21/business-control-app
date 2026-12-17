@@ -3,7 +3,9 @@ import { sb, signupClient, check } from '../supabase.js';
 import { state, ROLE_LABEL } from '../state.js';
 import { esc, fmtDate, tag, tableHtml, modal, formFields, readFields, validate, toast, showError } from '../ui.js';
 import { exportButtons, bindExport } from '../export.js';
-import { sensitiveAction } from '../data.js';
+import { sensitiveAction, uploadImage } from '../data.js';
+import { avatarHtml } from '../profile.js';
+import { renderUserBox } from '../app.js';
 
 const ROLES = [['admin', 'Administrador'], ['cajero', 'Cajero'], ['vendedor', 'Vendedor']];
 
@@ -36,6 +38,7 @@ export async function render(root, { actions }) {
 
   let rows = [];
   const columns = [
+    { key: 'avatar_url', label: '', exportable: false, render: (r) => avatarHtml(r, 36) },
     { key: 'full_name', label: 'Nombre', render: (r) => `<strong>${esc(r.full_name)}</strong>${r.id === state.profile.id ? ' <span class="muted small">(tú)</span>' : ''}`, export: (r) => r.full_name },
     { key: 'email', label: 'Correo' },
     { key: 'role', label: 'Rol', render: (r) => esc(ROLE_LABEL[r.role]), export: (r) => ROLE_LABEL[r.role] },
@@ -81,7 +84,8 @@ function editUser(u, reload) {
   const fields = [
     { name: 'full_name', label: 'Nombre completo', required: true, full: true },
     { name: 'role', label: 'Rol', type: 'select', options: ROLES, required: true, empty: false },
-    { name: 'active', label: 'Cuenta activa', type: 'checkbox' }
+    { name: 'active', label: 'Cuenta activa', type: 'checkbox' },
+    { name: 'avatar_url', label: 'Foto de perfil', type: 'image', full: true }
   ];
   const { dialog, close } = modal({
     title: `Editar ${u.full_name || u.email}`,
@@ -94,7 +98,10 @@ function editUser(u, reload) {
     const v = readFields(dialog, fields);
     if (self) { v.role = 'admin'; v.active = true; }
     try {
+      const file = dialog.querySelector('[name="avatar_url__file"]')?.files?.[0];
+      if (file) v.avatar_url = await uploadImage(file, 'avatars');
       check(await sb.from('profiles').update(v).eq('id', u.id));
+      if (self) { Object.assign(state.profile, v); renderUserBox(); }
       toast('Usuario actualizado.'); close(); await reload();
     } catch (e) { showError(e); }
   });

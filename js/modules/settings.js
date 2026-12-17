@@ -3,13 +3,14 @@ import { sb, check } from '../supabase.js';
 import { formFields, readFields, validate, toast, showError } from '../ui.js';
 import { uploadImage } from '../data.js';
 import { loadSettings } from '../app.js';
+import { photoBlock, bindPhotoBlock } from '../profile.js';
 
 const FIELDS = [
   { name: 'business_name', label: 'Nombre comercial', required: true, full: true },
   { name: 'address', label: 'Dirección', full: true },
   { name: 'nit', label: 'NIT' },
   { name: 'phone', label: 'Teléfono' },
-  { name: 'logo_url', label: 'Logotipo', type: 'image', full: true },
+  { name: 'logo_url', label: 'Logotipo del negocio (sale en el menú y en los comprobantes)', type: 'image', full: true },
   { name: 'currency_symbol', label: 'Símbolo de moneda', required: true },
   { name: 'currency_code', label: 'Código de moneda', required: true, help: 'Ej. GTQ, USD, MXN' },
   { name: 'tax_name', label: 'Nombre del impuesto', required: true },
@@ -23,11 +24,18 @@ const FIELDS = [
 export async function render(root) {
   const s = await loadSettings();
   root.innerHTML = `
+    <div class="card grid" style="max-width:820px" data-photo>
+      <h3>Mi foto de perfil</h3>
+      <p class="small muted">Aparece arriba a la derecha junto a tu nombre y rol. Cada usuario puede cambiar la suya tocando su nombre.</p>
+      ${photoBlock()}
+    </div>
+    <h3>Datos del negocio</h3>
     <form class="card grid" data-form style="max-width:820px">
       ${formFields(FIELDS, s)}
       <div class="alert small">La facturación electrónica FEL queda pendiente hasta que el negocio esté registrado en el SAT. Por ahora el comprobante sale como "Documento sin validez fiscal".</div>
       <div class="toolbar"><span class="spacer"></span><button class="btn btn-primary" type="submit">Guardar cambios</button></div>
     </form>`;
+  bindPhotoBlock(root.querySelector('[data-photo]'), () => render(root));
   const form = root.querySelector('[data-form]');
   form.addEventListener('submit', async (e) => {
     e.preventDefault();

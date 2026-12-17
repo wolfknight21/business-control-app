@@ -191,7 +191,6 @@ function renderShell() {
       </div>
       <nav class="nav" id="nav"></nav>
       <div class="sidebar-foot">
-        <div class="user-chip"><strong>${esc(p.full_name || p.email)}</strong><span class="label-caps">${ROLE_LABEL[p.role]}</span></div>
         <button class="btn btn-sm" id="logout">Cerrar sesión</button>
       </div>
     </aside>
@@ -204,17 +203,31 @@ function renderShell() {
             <h2 id="page-title"></h2>
           </div>
         </div>
-        <div class="toolbar" id="page-actions"></div>
+        <div class="topbar-right">
+          <div class="toolbar" id="page-actions"></div>
+          <button class="user-box" id="user-box" title="Mi perfil"></button>
+        </div>
       </header>
       <section class="content" id="view"></section>
     </div>
   </div>`;
   renderNav();
+  renderUserBox();
+  $('#user-box').addEventListener('click', async () => (await import('./profile.js')).openProfile());
   $('#logout').addEventListener('click', async () => { await sb.auth.signOut(); renderAuth('login'); });
   $('#menu-btn').addEventListener('click', () => $('#shell').classList.toggle('nav-open'));
   $('#shell').addEventListener('click', (e) => {
     if (e.target.closest('.nav a')) $('#shell').classList.remove('nav-open');
   });
+}
+
+// Usuario activo arriba a la derecha
+export async function renderUserBox() {
+  const box = $('#user-box');
+  if (!box) return;
+  const { avatarHtml } = await import('./profile.js');
+  const p = state.profile;
+  box.innerHTML = `${avatarHtml(p, 36)}<span class="user-box-text"><strong>${esc(p.full_name || p.email)}</strong><span class="label-caps">${ROLE_LABEL[p.role]}</span></span>`;
 }
 
 function renderNav() {
