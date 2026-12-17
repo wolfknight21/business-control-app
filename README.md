@@ -34,7 +34,7 @@ Está hecho con React y Vite. Los datos se guardan en Supabase y la página se p
 
 Además: alertas de stock bajo, agotados y productos por vencer.
 
-**Pendiente:** facturación electrónica FEL (cuando el negocio esté registrado en el SAT) y las fases 4 y 6.
+**Facturas:** emisión desde una venta o a mano, PDF e impresión, anulación con autorización y datos de la factura configurables. Lo que falta está en la sección [Pendiente](#pendiente).
 
 ## Puesta en marcha
 
