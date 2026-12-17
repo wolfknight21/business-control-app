@@ -10,8 +10,15 @@ export function Modal({ title, children, footer, wide = false, onClose, classNam
     const d = ref.current;
     if (!d.open) d.showModal();
     const onCancel = (e) => { e.preventDefault(); closeRef.current?.(); };
+    // Si algo cierra el diálogo por fuera (por ejemplo, otra pantalla), se avisa igual
+    const onNativeClose = () => closeRef.current?.();
     d.addEventListener('cancel', onCancel);
-    return () => { d.removeEventListener('cancel', onCancel); if (d.open) d.close(); };
+    d.addEventListener('close', onNativeClose);
+    return () => {
+      d.removeEventListener('cancel', onCancel);
+      d.removeEventListener('close', onNativeClose);
+      if (d.open) d.close();
+    };
   }, []);
   return createPortal(
     <dialog ref={ref} className={`${wide ? 'wide' : ''} ${className}`.trim()}>
