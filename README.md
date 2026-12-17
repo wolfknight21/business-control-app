@@ -46,7 +46,10 @@ Además: alertas de stock bajo, agotados y productos por vencer.
 ### 2. Ajustar el inicio de sesión en Supabase
 En **Authentication**:
 - **Sign In / Providers → Email**: si quieres que los usuarios entren sin confirmar su correo, desactiva **Confirm email**. Si lo dejas activo, cada persona debe abrir el enlace que le llega por correo antes de entrar.
-- **URL Configuration → Site URL**: pon la dirección de GitHub Pages (paso 3), por ejemplo `https://wolfknight21.github.io/business-control-app/`. Así funcionan los enlaces para recuperar contraseña.
+- **URL Configuration → Site URL**: pon `https://wolfknight21.github.io/business-control-app/`.
+- **URL Configuration → Redirect URLs**: agrega `https://wolfknight21.github.io/business-control-app/**`.
+
+Sin estos dos ajustes, los correos para confirmar la cuenta o recuperar la contraseña llevan a `localhost` y no abren nada.
 
 ### 3. Publicar en GitHub Pages
 1. En el repositorio, ve a **Settings → General → Danger Zone → Change visibility** y hazlo **público** (GitHub Pages gratis lo necesita).

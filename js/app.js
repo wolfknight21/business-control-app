@@ -6,6 +6,14 @@ import { installErrorHandlers, logError } from './logger.js';
 
 installErrorHandlers();
 
+// Enlaces que manda Supabase por correo (recuperar contraseña, confirmar cuenta).
+// Se leen antes de que el menú use la parte # de la dirección.
+const urlInfo = new URLSearchParams((location.hash.startsWith('#/') ? '' : location.hash.slice(1)) + '&' + location.search.slice(1));
+let recoveryMode = urlInfo.get('type') === 'recovery';
+const authLinkError = urlInfo.get('error_description');
+const isAuthHash = () => /access_token=|error_description=|type=recovery/.test(location.hash);
+const appUrl = () => location.origin + location.pathname;
+
 const app = document.getElementById('app');
 
 // ---------- Menú y permisos por rol ----------
@@ -108,13 +116,16 @@ function renderAuth(mode = 'login', notice = '') {
     try {
       if (mode === 'login') await doLogin(v.email.trim(), v.password);
       else if (mode === 'signup') {
-        const res = check(await sb.auth.signUp({ email: v.email.trim(), password: v.password, options: { data: { full_name: v.full_name.trim() } } }));
+        const res = check(await sb.auth.signUp({ email: v.email.trim(), password: v.password, options: { data: { full_name: v.full_name.trim() }, emailRedirectTo: appUrl() } }));
         if (!res.session) renderAuth('login', 'Cuenta creada. Revisa tu correo para confirmarla y luego entra.');
       } else if (mode === 'reset') {
-        check(await sb.auth.resetPasswordForEmail(v.email.trim(), { redirectTo: location.origin + location.pathname }));
+        check(await sb.auth.resetPasswordForEmail(v.email.trim(), { redirectTo: appUrl() }));
         renderAuth('login', 'Si el correo existe, te llegará un enlace para cambiar la contraseña.');
       } else if (mode === 'newpass') {
         check(await sb.auth.updateUser({ password: v.password }));
+        recoveryMode = false;
+        localStorage.removeItem(LOCK_KEY);
+        history.replaceState(null, '', appUrl() + '#/inicio');
         toast('Contraseña actualizada.');
         boot();
       }
@@ -240,7 +251,7 @@ const currentPath = () => (location.hash.replace(/^#\/?/, '').split('?')[0] || '
 
 let renderToken = 0;
 async function route() {
-  if (!state.profile) return;
+  if (!state.profile || isAuthHash()) return;
   const path = currentPath();
   const r = allowed().find((x) => x.path === path);
   if (!r) { location.hash = '#/inicio'; return; }
@@ -281,7 +292,14 @@ export async function boot() {
     await loadSettings();
     const { data: { session } } = await sb.auth.getSession();
     state.session = session;
-    if (!session) { state.profile = null; renderAuth('login'); return; }
+    if (authLinkError) {
+      history.replaceState(null, '', appUrl());
+      renderAuth('login', '!' + (/expired|invalid/i.test(authLinkError) ? 'El enlace del correo ya venció o ya se usó. Pide uno nuevo.' : authLinkError));
+      return;
+    }
+    if (!session) { state.profile = null; renderAuth(recoveryMode ? 'reset' : 'login', recoveryMode ? '!El enlace ya no es válido. Pide uno nuevo.' : ''); return; }
+    if (recoveryMode) { renderAuth('newpass'); return; }
+    if (isAuthHash()) history.replaceState(null, '', appUrl() + '#/inicio');
     const profile = await loadProfile(session.user);
     if (!profile) {
       await sb.auth.signOut();
@@ -312,8 +330,8 @@ export async function boot() {
 }
 
 sb.auth.onAuthStateChange((event) => {
-  if (event === 'PASSWORD_RECOVERY') { renderAuth('newpass'); return; }
-  if (event === 'SIGNED_IN' && !state.profile) setTimeout(boot, 0);
+  if (event === 'PASSWORD_RECOVERY') { recoveryMode = true; renderAuth('newpass'); return; }
+  if (event === 'SIGNED_IN' && !state.profile && !recoveryMode) setTimeout(boot, 0);
   if (event === 'SIGNED_OUT') { state.profile = null; clearTimeout(idleTimer); }
 });
 
