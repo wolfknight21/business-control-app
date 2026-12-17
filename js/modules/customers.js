@@ -1,7 +1,7 @@
 // Clientes con historial de compras
-import { sb, check } from '../supabase.js';
-import { crudPage } from '../crud.js';
-import { esc, money, fmtDate, modal, tableHtml, tag } from '../ui.js';
+import { sb, check } from '../supabase.js?v=mxrzcp1l';
+import { crudPage } from '../crud.js?v=mxrzcp1l';
+import { esc, money, fmtDate, modal, tableHtml, tag } from '../ui.js?v=mxrzcp1l';
 
 export async function render(root, { actions }) {
   await crudPage(root, actions, {

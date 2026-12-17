@@ -1,7 +1,7 @@
 // Historial y auditoría: quién cambió qué y cuándo
-import { sb, check } from '../supabase.js';
-import { esc, fmtDate, tag, tableHtml, modal, debounce, showError, today } from '../ui.js';
-import { exportButtons, bindExport } from '../export.js';
+import { sb, check } from '../supabase.js?v=mxrzcp1l';
+import { esc, fmtDate, tag, tableHtml, modal, debounce, showError, today } from '../ui.js?v=mxrzcp1l';
+import { exportButtons, bindExport } from '../export.js?v=mxrzcp1l';
 
 export const ENTITY_LABEL = {
   products: 'Productos', categories: 'Categorías', brands: 'Marcas', customers: 'Clientes', suppliers: 'Proveedores',

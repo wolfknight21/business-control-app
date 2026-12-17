@@ -1,10 +1,10 @@
 // Punto de venta: agregar productos, descuentos, totales, cobro y comprobante
-import { sb, check } from '../supabase.js';
-import { state, is } from '../state.js';
-import { esc, money, num, round2, toast, showError, debounce, modal } from '../ui.js';
-import { fetchAll, activePromotions } from '../data.js';
-import { showReceipt } from './receipt.js';
-import { refreshBadges } from '../app.js';
+import { sb, check } from '../supabase.js?v=mxrzcp1l';
+import { state, is } from '../state.js?v=mxrzcp1l';
+import { esc, money, num, round2, toast, showError, debounce, modal } from '../ui.js?v=mxrzcp1l';
+import { fetchAll, activePromotions } from '../data.js?v=mxrzcp1l';
+import { showReceipt } from './receipt.js?v=mxrzcp1l';
+import { refreshBadges } from '../app.js?v=mxrzcp1l';
 
 // Calcula el mejor descuento de promoción para una línea
 export function promoFor(product, qty, promos) {

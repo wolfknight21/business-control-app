@@ -1,9 +1,9 @@
 // Compras a proveedores: facturas, costos, cantidades recibidas y gastos asociados
-import { sb, check } from '../supabase.js';
-import { esc, money, num, fmtDate, tableHtml, modal, toast, showError, debounce, round2, today } from '../ui.js';
-import { exportButtons, bindExport } from '../export.js';
-import { fetchAll, lookup } from '../data.js';
-import { refreshBadges } from '../app.js';
+import { sb, check } from '../supabase.js?v=mxrzcp1l';
+import { esc, money, num, fmtDate, tableHtml, modal, toast, showError, debounce, round2, today } from '../ui.js?v=mxrzcp1l';
+import { exportButtons, bindExport } from '../export.js?v=mxrzcp1l';
+import { fetchAll, lookup } from '../data.js?v=mxrzcp1l';
+import { refreshBadges } from '../app.js?v=mxrzcp1l';
 
 export async function render(root, { actions }) {
   const [suppliers, products] = await Promise.all([fetchAll('suppliers'), fetchAll('products', 'id, name, sku, barcode, cost, stock, unit')]);

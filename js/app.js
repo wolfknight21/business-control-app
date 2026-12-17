@@ -1,8 +1,8 @@
 // Punto de entrada: sesión, navegación y protección de la sesión
-import { sb, check, translateError } from './supabase.js';
-import { state, ROLE_LABEL, is } from './state.js';
-import { esc, toast, showError, $ } from './ui.js';
-import { installErrorHandlers, logError } from './logger.js';
+import { sb, check, translateError } from './supabase.js?v=mxrzcp1l';
+import { state, ROLE_LABEL, is } from './state.js?v=mxrzcp1l';
+import { esc, toast, showError, $ } from './ui.js?v=mxrzcp1l';
+import { installErrorHandlers, logError } from './logger.js?v=mxrzcp1l';
 
 installErrorHandlers();
 
@@ -212,7 +212,7 @@ function renderShell() {
   </div>`;
   renderNav();
   renderUserBox();
-  $('#user-box').addEventListener('click', async () => (await import('./profile.js')).openProfile());
+  $('#user-box').addEventListener('click', async () => (await import('./profile.js?v=mxrzcp1l')).openProfile());
   $('#logout').addEventListener('click', async () => { await sb.auth.signOut(); renderAuth('login'); });
   $('#menu-btn').addEventListener('click', () => $('#shell').classList.toggle('nav-open'));
   $('#shell').addEventListener('click', (e) => {
@@ -224,7 +224,7 @@ function renderShell() {
 export async function renderUserBox() {
   const box = $('#user-box');
   if (!box) return;
-  const { avatarHtml } = await import('./profile.js');
+  const { avatarHtml } = await import('./profile.js?v=mxrzcp1l');
   const p = state.profile;
   box.innerHTML = `${avatarHtml(p, 36)}<span class="user-box-text"><strong>${esc(p.full_name || p.email)}</strong><span class="label-caps">${ROLE_LABEL[p.role]}</span></span>`;
 }
@@ -277,7 +277,7 @@ async function route() {
   view.innerHTML = '<div class="loading">Cargando…</div>';
   document.title = `${r.label} · ${state.settings.business_name}`;
   try {
-    const mod = await import(`./modules/${r.mod}.js`);
+    const mod = await import(`./modules/${r.mod}.js?v=mxrzcp1l`);
     if (token !== renderToken) return;
     // Cada pantalla recibe su propio contenedor: al cambiar de pantalla queda desconectado
     const holder = document.createElement('div');

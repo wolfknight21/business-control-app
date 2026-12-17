@@ -1,5 +1,5 @@
 // Registro de errores: guarda la información técnica en la tabla error_log
-import { sb } from './supabase.js';
+import { sb } from './supabase.js?v=mxrzcp1l';
 
 let lastSent = 0;
 

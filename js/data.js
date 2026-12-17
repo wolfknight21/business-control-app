@@ -1,7 +1,7 @@
 // Consultas comunes y control de acciones sensibles
-import { sb, check } from './supabase.js';
-import { state, isAdmin } from './state.js';
-import { promptDialog, confirmDialog, toast } from './ui.js';
+import { sb, check } from './supabase.js?v=mxrzcp1l';
+import { state, isAdmin } from './state.js?v=mxrzcp1l';
+import { promptDialog, confirmDialog, toast } from './ui.js?v=mxrzcp1l';
 
 export const fetchAll = async (table, select = '*', order = 'name') =>
   check(await sb.from(table).select(select).order(order, { ascending: true }));
@@ -22,7 +22,7 @@ export async function sensitiveAction({ action, entity, entityId, summary, paylo
     if (!ok) return false;
     const pass = await promptDialog('Confirma con tu contraseña', { label: 'Contraseña', type: 'password', okText: 'Autorizar' });
     if (pass === null) return false;
-    const { reauth } = await import('./app.js');
+    const { reauth } = await import('./app.js?v=mxrzcp1l');
     await reauth(pass);
     await run();
     return true;
@@ -39,7 +39,7 @@ export async function sensitiveAction({ action, entity, entityId, summary, paylo
 
 // Sube una imagen a Supabase Storage y devuelve la URL pública
 export async function uploadImage(file, folder = 'products') {
-  const { IMAGE_BUCKET } = await import('./config.js');
+  const { IMAGE_BUCKET } = await import('./config.js?v=mxrzcp1l');
   if (file.size > 3 * 1024 * 1024) throw new Error('La imagen pesa más de 3 MB. Usa una más liviana.');
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
   const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;

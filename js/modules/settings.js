@@ -1,9 +1,9 @@
 // Configuración del negocio
-import { sb, check } from '../supabase.js';
-import { formFields, readFields, validate, toast, showError } from '../ui.js';
-import { uploadImage } from '../data.js';
-import { loadSettings } from '../app.js';
-import { photoBlock, bindPhotoBlock } from '../profile.js';
+import { sb, check } from '../supabase.js?v=mxrzcp1l';
+import { formFields, readFields, validate, toast, showError } from '../ui.js?v=mxrzcp1l';
+import { uploadImage } from '../data.js?v=mxrzcp1l';
+import { loadSettings } from '../app.js?v=mxrzcp1l';
+import { photoBlock, bindPhotoBlock } from '../profile.js?v=mxrzcp1l';
 
 const FIELDS = [
   { name: 'business_name', label: 'Nombre comercial', required: true, full: true },

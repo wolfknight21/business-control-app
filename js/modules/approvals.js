@@ -1,9 +1,9 @@
 // Autorizaciones de acciones sensibles
-import { sb, check } from '../supabase.js';
-import { state } from '../state.js';
-import { esc, fmtDate, tag, tableHtml, confirmDialog, toast, showError } from '../ui.js';
-import { profilesMap } from '../data.js';
-import { refreshBadges } from '../app.js';
+import { sb, check } from '../supabase.js?v=mxrzcp1l';
+import { state } from '../state.js?v=mxrzcp1l';
+import { esc, fmtDate, tag, tableHtml, confirmDialog, toast, showError } from '../ui.js?v=mxrzcp1l';
+import { profilesMap } from '../data.js?v=mxrzcp1l';
+import { refreshBadges } from '../app.js?v=mxrzcp1l';
 
 const ACTION_LABEL = { eliminar: 'Eliminar', anular_venta: 'Anular venta', desactivar: 'Desactivar usuario' };
 

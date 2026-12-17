@@ -1,8 +1,8 @@
 // Pantalla genérica de listado con búsqueda, alta, edición, eliminación y exportación
-import { sb, check } from './supabase.js';
-import { esc, modal, formFields, readFields, validate, tableHtml, toast, showError, debounce } from './ui.js';
-import { exportButtons, bindExport } from './export.js';
-import { sensitiveAction, uploadImage } from './data.js';
+import { sb, check } from './supabase.js?v=mxrzcp1l';
+import { esc, modal, formFields, readFields, validate, tableHtml, toast, showError, debounce } from './ui.js?v=mxrzcp1l';
+import { exportButtons, bindExport } from './export.js?v=mxrzcp1l';
+import { sensitiveAction, uploadImage } from './data.js?v=mxrzcp1l';
 
 /**
  * cfg: {

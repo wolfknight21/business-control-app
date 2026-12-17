@@ -1,9 +1,9 @@
 // Inicio: resumen del día, alertas y accesos rápidos
-import { sb, check } from '../supabase.js';
-import { state, is } from '../state.js';
-import { esc, money, num, fmtDate, tableHtml, toISODate } from '../ui.js';
-import { barChart } from './reports.js';
-import { expiryTag } from './products.js';
+import { sb, check } from '../supabase.js?v=mxrzcp1l';
+import { state, is } from '../state.js?v=mxrzcp1l';
+import { esc, money, num, fmtDate, tableHtml, toISODate } from '../ui.js?v=mxrzcp1l';
+import { barChart } from './reports.js?v=mxrzcp1l';
+import { expiryTag } from './products.js?v=mxrzcp1l';
 
 export async function render(root) {
   const now = new Date();

@@ -1,12 +1,12 @@
 // Usuarios, empleados, roles y permisos.
 // El administrador gestiona a todos. El supervisor solo crea y edita cajeros y vendedores.
-import { sb, signupClient, check } from '../supabase.js';
-import { state, ROLE_LABEL, isAdmin } from '../state.js';
-import { esc, fmtDate, tag, modal, formFields, readFields, validate, toast, showError, debounce } from '../ui.js';
-import { exportButtons, bindExport } from '../export.js';
-import { sensitiveAction, uploadImage } from '../data.js';
-import { avatarHtml } from '../profile.js';
-import { renderUserBox } from '../app.js';
+import { sb, signupClient, check } from '../supabase.js?v=mxrzcp1l';
+import { state, ROLE_LABEL, isAdmin } from '../state.js?v=mxrzcp1l';
+import { esc, fmtDate, tag, modal, formFields, readFields, validate, toast, showError, debounce } from '../ui.js?v=mxrzcp1l';
+import { exportButtons, bindExport } from '../export.js?v=mxrzcp1l';
+import { sensitiveAction, uploadImage } from '../data.js?v=mxrzcp1l';
+import { avatarHtml } from '../profile.js?v=mxrzcp1l';
+import { renderUserBox } from '../app.js?v=mxrzcp1l';
 
 const ALL_ROLES = [['admin', 'Administrador'], ['supervisor', 'Supervisor'], ['cajero', 'Cajero'], ['vendedor', 'Vendedor']];
 const LOWER = ['cajero', 'vendedor'];
