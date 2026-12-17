@@ -36,6 +36,7 @@ export async function render(root) {
   };
   const draw = () => { root.querySelector('[data-list]').innerHTML = tableHtml(columns, filtered(), { empty: 'No hay movimientos en este periodo.' }); };
   async function load() {
+    if (!root.isConnected) return;
     let q = sb.from('stock_movements').select('*, products(name)').order('created_at', { ascending: false }).limit(3000);
     const ty = root.querySelector('[data-type]').value;
     const from = root.querySelector('[data-from]').value, to = root.querySelector('[data-to]').value;

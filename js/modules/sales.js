@@ -41,6 +41,7 @@ export async function render(root) {
   };
 
   async function load() {
+    if (!root.isConnected) return;
     const from = root.querySelector('[data-from]').value;
     const to = root.querySelector('[data-to]').value;
     const st = root.querySelector('[data-status]').value;

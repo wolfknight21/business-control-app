@@ -32,11 +32,13 @@ export async function crudPage(root, actionsBar, cfg) {
   const search = root.querySelector('[data-search]');
 
   async function load() {
+    // Si el usuario ya cambió de pantalla, no se vuelve a dibujar esta
+    if (!list.isConnected) return;
     let q = sb.from(cfg.table).select(cfg.select || '*').order(cfg.order || 'id', { ascending: cfg.ascending ?? false });
     if (cfg.applyFilters) q = cfg.applyFilters(q, root);
     q = q.limit(cfg.limit || 2000);
     rows = check(await q);
-    draw();
+    if (list.isConnected) draw();
   }
 
   function filtered() {

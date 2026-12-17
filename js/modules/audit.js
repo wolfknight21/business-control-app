@@ -62,6 +62,7 @@ export async function render(root) {
   }
   const fmt = (v) => (v === undefined ? '' : v === null ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v));
   async function load() {
+    if (!root.isConnected) return;
     let q = sb.from('audit_log').select('*').order('created_at', { ascending: false }).limit(3000);
     const ent = root.querySelector('[data-ent]').value, act = root.querySelector('[data-act]').value;
     const from = root.querySelector('[data-from]').value, to = root.querySelector('[data-to]').value;

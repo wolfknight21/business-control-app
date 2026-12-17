@@ -70,6 +70,7 @@ export async function render(root, { actions }) {
   };
 
   async function load() {
+    if (!root.isConnected) return;
     rows = check(await sb.from('profiles').select('*').order('created_at'));
     const pend = rows.filter((r) => !r.active && canManage(r));
     root.querySelector('[data-pending]').innerHTML = pend.length ? `<div class="alert alert-warning">${pend.length} cuenta${pend.length === 1 ? '' : 's'} esperando activación. Elige su rol y actívala en la lista.</div>` : '';

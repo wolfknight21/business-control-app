@@ -176,6 +176,7 @@ a { color: var(--primary); }
 .profile-photo { display: flex; align-items: center; gap: var(--sp-16); }
 @media (max-width: 640px) { .user-box-text { display: none; } .user-box { padding: var(--sp-4); } }
 .btn.menu-btn { display: none; }
+.view-root { display: grid; gap: var(--sp-24); min-width: 0; }
 .content { padding: var(--sp-24) var(--sp-32) var(--sp-32); display: grid; gap: var(--sp-24); }
 
 @media (max-width: 960px) {

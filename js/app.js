@@ -280,7 +280,11 @@ async function route() {
   try {
     const mod = await import(`./modules/${r.mod}.js`);
     if (token !== renderToken) return;
-    await mod.render(view, { actions: $('#page-actions'), params: new URLSearchParams(location.hash.split('?')[1] || '') });
+    // Cada pantalla recibe su propio contenedor: al cambiar de pantalla queda desconectado
+    const holder = document.createElement('div');
+    holder.className = 'view-root';
+    view.replaceChildren(holder);
+    await mod.render(holder, { actions: $('#page-actions'), params: new URLSearchParams(location.hash.split('?')[1] || '') });
   } catch (err) {
     if (token !== renderToken) return;
     logError(err, { route: path });

@@ -15,6 +15,7 @@ export async function render(root, { actions }) {
   const draw = async () => {
     const { data: open } = await sb.from('cash_sessions').select('*').eq('status', 'abierta').order('opened_at', { ascending: false }).limit(1).maybeSingle();
     const history = check(await sb.from('cash_sessions').select('*').order('opened_at', { ascending: false }).limit(200));
+    if (!root.isConnected) return; // el usuario ya cambió de pantalla
     actions.innerHTML = open
       ? '<button class="btn" data-mov="ingreso">Ingreso</button><button class="btn" data-mov="retiro">Retiro</button><button class="btn" data-mov="gasto">Gasto</button><button class="btn btn-primary" data-close-cash>Recuento y cierre</button>'
       : '<button class="btn btn-primary" data-open>Abrir caja</button>';

@@ -44,6 +44,7 @@ export async function render(root, { actions }) {
     list.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => detail(data[Number(b.closest('tr').dataset.i)], supName).catch(showError)));
   }
   async function load() {
+    if (!root.isConnected) return;
     let q = sb.from('purchases').select('*').order('purchase_date', { ascending: false }).order('id', { ascending: false }).limit(3000);
     const from = root.querySelector('[data-from]').value, to = root.querySelector('[data-to]').value;
     if (from) q = q.gte('purchase_date', from);

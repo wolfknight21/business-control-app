@@ -91,6 +91,7 @@ export async function render(root) {
   });
 
   async function load() {
+    if (!root.isConnected) return;
     const from = $('[data-from]').value, to = $('[data-to]').value, group = $('[data-group]').value;
     const fromTs = new Date(from + 'T00:00:00').toISOString(), toTs = new Date(to + 'T23:59:59').toISOString();
     const [sales, purchases, expenses, returns, products, cats] = await Promise.all([

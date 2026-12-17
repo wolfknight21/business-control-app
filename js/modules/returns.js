@@ -34,6 +34,7 @@ export async function render(root, { actions }) {
   };
   const draw = () => { root.querySelector('[data-list]').innerHTML = tableHtml(columns, filtered(), { empty: 'No hay devoluciones registradas.' }); };
   async function load() {
+    if (!root.isConnected) return;
     rows = check(await sb.from('returns').select('*, sales(number), return_items(*)').order('created_at', { ascending: false }).limit(2000));
     draw();
   }
