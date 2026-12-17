@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { sb } from '../lib/supabase.js';
 import { money, num, today, toISODate, round2 } from '../lib/format.js';
-import { exportXLSX, toMatrix } from '../lib/export.js';
+import { exportXLSX, exportPDFSections, toMatrix } from '../lib/export.js';
 import { fetchAll, lookup, fetchPaged } from '../lib/data.js';
 import { state } from '../lib/state.js';
 import { useLoad } from '../lib/hooks.js';
@@ -217,10 +217,16 @@ export default function Reports() {
           <button className="btn btn-sm" data-range="anio" onClick={() => range('anio')}>Este año</button>
         </div>
         <span className="spacer" />
-        <button className="btn btn-primary" data-all style={{ alignSelf: 'end' }} disabled={!report}
+        <div className="toolbar" style={{ alignSelf: 'end', flexWrap: 'nowrap' }}>
+        <button className="btn" data-all-pdf disabled={!report}
+          onClick={() => exportPDFSections(`Reporte ${report.from} a ${report.to}`, Object.values(report.sections), { subtitle: `Del ${report.from} al ${report.to}` })}>
+          Descargar todo en PDF
+        </button>
+        <button className="btn btn-primary" data-all disabled={!report}
           onClick={() => exportXLSX(`Reporte ${report.from} a ${report.to}`, Object.values(report.sections).map((s) => ({ name: s.title, ...toMatrix(s.columns, s.rows) })))}>
           Descargar todo en Excel
         </button>
+        </div>
       </div>
       <div data-out>{report ? out : <Loading />}</div>
     </>

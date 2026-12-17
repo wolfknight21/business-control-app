@@ -69,6 +69,62 @@ export function exportPDF(title, headers, rows, { subtitle = '', landscape } = {
   doc.save(`${slug(title)}-${today()}.pdf`);
 }
 
+// Varias tablas en un solo PDF, una después de otra (reporte completo)
+// sections: [{ title, columns, rows }]
+export function exportPDFSections(title, sections, { subtitle = '' } = {}) {
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'letter' });
+  const biz = state.settings?.business_name || 'Mi Negocio';
+  const pageH = doc.internal.pageSize.getHeight();
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(14);
+  doc.setTextColor(20, 20, 19);
+  doc.text(title, 40, 44);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(107, 106, 100);
+  doc.text(`${biz} · Generado el ${new Date().toLocaleString('es-GT')}${subtitle ? ' · ' + subtitle : ''}`, 40, 60);
+  let y = 84;
+  for (const sec of sections) {
+    const cols = sec.columns.filter((c) => c.exportable !== false);
+    // Un título solo al pie de la hoja se ve mal: pasa a la siguiente
+    if (y > pageH - 110) { doc.addPage(); y = 44; }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(20, 20, 19);
+    doc.text(sec.title, 40, y);
+    doc.autoTable({
+      head: [cols.map((c) => c.label)],
+      body: sec.rows.length ? sec.rows.map((r) => cols.map((c) => pdfValue(c, r))) : [[{ content: 'Sin datos en este periodo.', colSpan: cols.length }]],
+      startY: y + 8,
+      styles: { font: 'helvetica', fontSize: 8, cellPadding: 4, textColor: [17, 24, 39], lineColor: [230, 227, 218], lineWidth: 0.5 },
+      headStyles: { fillColor: [20, 20, 19], textColor: [250, 249, 246], fontStyle: 'bold' },
+      alternateRowStyles: { fillColor: [250, 249, 246] },
+      columnStyles: Object.fromEntries(cols.map((c, i) => [i, c.num ? { halign: 'right' } : {}])),
+      margin: { left: 40, right: 40 }
+    });
+    y = doc.lastAutoTable.finalY + 30;
+  }
+  const pages = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= pages; i++) {
+    doc.setPage(i);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(107, 106, 100);
+    doc.text(`Página ${i} de ${pages}`, doc.internal.pageSize.getWidth() - 100, pageH - 20);
+  }
+  doc.save(`${slug(title)}-${today()}.pdf`);
+}
+
+// En el PDF se usa el texto tal como se ve en pantalla (Q1,234.50 en lugar de 1234.5)
+function pdfValue(c, r) {
+  if (c.render) {
+    const v = c.render(r);
+    if (typeof v === 'string' || typeof v === 'number') return String(v);
+  }
+  const v = plainValue(c, r);
+  return typeof v === 'number' ? v.toLocaleString('es-GT', { maximumFractionDigits: 2 }) : String(v ?? '');
+}
+
 // Valor plano de una columna para exportar
 export function plainValue(c, r) {
   if (c.export) return c.export(r);
