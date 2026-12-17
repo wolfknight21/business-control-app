@@ -708,6 +708,12 @@ begin
     end if;
   end loop;
   perform setval('sale_number_seq', coalesce((select max(number) from sales), 0) + 1, false);
+  -- La numeración de facturas sigue después de la última factura de la copia
+  if to_regclass('public.invoices') is not null then
+    update business_settings set invoice_next_number =
+      greatest(1, coalesce((select max(number) from invoices where series = business_settings.invoice_series), 0) + 1)
+    where id = 1;
+  end if;
 
   if p_data->'tables' ? 'business_settings' and jsonb_array_length(p_data->'tables'->'business_settings') > 0 then
     update business_settings b set

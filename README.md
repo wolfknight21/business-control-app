@@ -105,6 +105,12 @@ La primera versión, hecha solo con HTML, CSS y JavaScript sin framework, quedó
 
 ## Historial de cambios
 
+**Diciembre 2026: revisión completa y datos de ejemplo**
+- Tres corridas de pruebas con los cuatro roles contra la base de datos real.
+- Corregido: al facturar otra venta estando ya en Facturas, la ventana no se abría.
+- Corregido: restaurar una copia de seguridad borraba las facturas (`migracion-03-respaldos.sql`).
+- `supabase/datos-demo.sql` carga una tiendita de ejemplo y `supabase/limpiar-pruebas.sql` deja el sistema vacío.
+
 **Diciembre 2026: migración a Vite + React (versión 2)**
 - Las 20 pantallas pasaron a React 19, con Vite para compilar y React Router para la navegación.
 - GitHub Actions compila y publica la página sola en cada cambio a `main`.
@@ -145,7 +151,7 @@ La primera versión, hecha solo con HTML, CSS y JavaScript sin framework, quedó
 - Reportes por periodo con descargas en Excel, CSV y PDF.
 
 ## Pendiente
-- **Ejecutar `supabase/migracion-02-facturas.sql`** en el SQL Editor de Supabase. Sin eso, la pantalla de Facturas muestra un aviso y no deja emitir.
+- **Ejecutar `supabase/migracion-03-respaldos.sql`** en el SQL Editor de Supabase. Sin eso, restaurar una copia de seguridad deja el sistema sin facturas.
 - **Conectar las facturas con el SAT (FEL)** cuando el negocio tenga certificador. Las facturas ya guardan los campos que se van a necesitar (UUID, serie y número FEL).
 - **Fases 4 y 6 del documento** quedaron fuera de este borrador, salvo las alertas de stock bajo.
 - **Borrar los datos de prueba** antes de cargar datos reales: productos, ventas y cuentas `prueba.*@negocio-prueba.com`. El script está en `limpiar-pruebas.sql`, en los archivos del proyecto.
