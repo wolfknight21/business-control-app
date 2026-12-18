@@ -9,6 +9,72 @@ import { samplePdf } from '../lib/invoice-pdf.js';
 import { FormFields, readFields, validate } from '../components/Form.jsx';
 import { PhotoBlock } from '../components/Profile.jsx';
 import { Loading } from '../components/Table.jsx';
+import { confirmDialog } from '../components/FeedbackHost.jsx';
+import { loadExpenseCategories } from '../lib/expense-categories.js';
+
+// Categorías de gastos: agregar, renombrar y eliminar
+function ExpenseCategories() {
+  const { data, reload } = useLoad(loadExpenseCategories, []);
+  const [name, setName] = useState('');
+  const [edit, setEdit] = useState({});
+  if (!data) return <Loading />;
+  if (!data.ready) {
+    return <div className="card alert" style={{ maxWidth: 820 }}>Para poder editar las categorías de gastos, ejecuta <span className="mono">supabase/migracion-05-categorias-gastos.sql</span> en el SQL Editor de Supabase y recarga esta página.</div>;
+  }
+  const exists = (n, id) => data.rows.some((c) => c.id !== id && c.name.toLowerCase() === n.toLowerCase());
+
+  async function add(e) {
+    e.preventDefault();
+    const n = name.trim();
+    if (!n) return;
+    if (exists(n)) { showError(new Error(`Ya existe la categoría "${n}".`)); return; }
+    try {
+      check(await sb.from('expense_categories').insert({ name: n }));
+      setName(''); toast(`Categoría "${n}" agregada.`); await reload();
+    } catch (err) { showError(err); }
+  }
+
+  async function rename(c) {
+    const n = (edit[c.id] ?? c.name).trim();
+    if (!n || n === c.name) return;
+    if (exists(n, c.id)) { showError(new Error(`Ya existe la categoría "${n}".`)); return; }
+    try {
+      check(await sb.from('expense_categories').update({ name: n }).eq('id', c.id));
+      // Los gastos que ya la usaban pasan al nombre nuevo
+      check(await sb.from('expenses').update({ category: n }).eq('category', c.name));
+      setEdit((x) => ({ ...x, [c.id]: undefined })); toast(`"${c.name}" ahora se llama "${n}".`); await reload();
+    } catch (err) { showError(err); }
+  }
+
+  async function remove(c) {
+    const { count } = await sb.from('expenses').select('id', { count: 'exact', head: true }).eq('category', c.name);
+    const note = count ? ` Los ${count} gastos que ya la usan la conservan en su registro.` : '';
+    if (!(await confirmDialog(`Eliminar la categoría "${c.name}".${note}`, { okText: 'Eliminar', danger: true }))) return;
+    try {
+      check(await sb.from('expense_categories').delete().eq('id', c.id));
+      toast('Categoría eliminada.'); await reload();
+    } catch (err) { showError(err); }
+  }
+
+  return (
+    <div className="card grid" style={{ maxWidth: 820 }} data-expense-cats>
+      <p className="small muted">Son las opciones que salen al registrar un gasto y la forma en que se agrupan en Reportes. Si cambias el nombre de una, los gastos que ya la usan se actualizan también.</p>
+      {data.rows.map((c) => (
+        <div className="toolbar" key={c.id} data-cat={c.name}>
+          <input className="grow" value={edit[c.id] ?? c.name} aria-label="Nombre de la categoría"
+            onChange={(e) => setEdit((x) => ({ ...x, [c.id]: e.target.value }))}
+            onKeyDown={(e) => { if (e.key === 'Enter') rename(c); }} />
+          <button className="btn btn-sm" type="button" data-rename disabled={(edit[c.id] ?? c.name).trim() === c.name} onClick={() => rename(c)}>Guardar</button>
+          <button className="btn btn-sm btn-danger" type="button" data-remove onClick={() => remove(c)}>Eliminar</button>
+        </div>
+      ))}
+      <form className="toolbar" onSubmit={add}>
+        <input className="grow" data-new-cat placeholder="Nueva categoría, por ejemplo Publicidad" value={name} onChange={(e) => setName(e.target.value)} />
+        <button className="btn btn-primary" type="submit" data-add disabled={!name.trim()}>Agregar</button>
+      </form>
+    </div>
+  );
+}
 
 const INVOICE_FIELDS = [
   { name: 'invoice_title', label: 'Título del documento', required: true, help: 'Ej. Factura, Factura Pequeño Contribuyente' },
@@ -88,6 +154,8 @@ export default function Settings() {
         <div className="alert small">La facturación electrónica FEL queda pendiente hasta que el negocio esté registrado en el SAT. Por ahora el comprobante sale como "Documento sin validez fiscal".</div>
         <div className="toolbar"><span className="spacer" /><button className="btn btn-primary" type="submit" disabled={busy === 'biz'}>Guardar cambios</button></div>
       </form>
+      <h3>Categorías de gastos</h3>
+      <ExpenseCategories />
       <h3>Facturación</h3>
       {'invoice_series' in s ? (
         <form className="card grid" data-invoice style={{ maxWidth: 820 }} ref={invRef} onSubmit={saveInvoice}>

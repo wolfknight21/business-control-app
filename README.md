@@ -111,6 +111,7 @@ La primera versión, hecha solo con HTML, CSS y JavaScript sin framework, quedó
 - Corregido: restaurar una copia de seguridad borraba las facturas (`migracion-03-respaldos.sql`).
 - Autorizaciones: el administrador ve el registro real al que apunta cada solicitud, y nadie puede crear una solicitud que ya venga aprobada (`migracion-04-autorizaciones.sql`).
 - Reportes: botón para descargar todo en PDF.
+- Gastos: el administrador agrega, renombra y elimina categorías desde Configuración (`migracion-05-categorias-gastos.sql`).
 - `supabase/datos-demo.sql` carga una tiendita de ejemplo y `supabase/limpiar-pruebas.sql` deja el sistema vacío.
 
 **Diciembre 2026: migración a Vite + React (versión 2)**
@@ -154,7 +155,7 @@ La primera versión, hecha solo con HTML, CSS y JavaScript sin framework, quedó
 
 ## Pendiente
 - **Configurar un servicio de correo propio (SMTP) en Supabase** antes de usar el sistema con empleados. El correo que trae Supabase de fábrica solo envía a las direcciones del equipo del proyecto y unos pocos mensajes por hora, así que "Restablecer contraseña" y los avisos de registro no les llegarían a los demás. Se configura en Supabase > Authentication > Emails > SMTP Settings con un servicio como Resend o Brevo.
-- **Ejecutar `supabase/migracion-03-respaldos.sql` y `supabase/migracion-04-autorizaciones.sql`** en el SQL Editor de Supabase. Sin la 03, restaurar una copia deja el sistema sin facturas. Sin la 04, alguien con conocimientos técnicos podría crear una solicitud que aparezca como aprobada.
+- **Ejecutar `supabase/migracion-05-categorias-gastos.sql`** en el SQL Editor de Supabase. Sin eso, las categorías de gastos siguen siendo la lista fija de siempre.
 - **Conectar las facturas con el SAT (FEL)** cuando el negocio tenga certificador. Las facturas ya guardan los campos que se van a necesitar (UUID, serie y número FEL).
 - **Fases 4 y 6 del documento** quedaron fuera de este borrador, salvo las alertas de stock bajo.
 - **Borrar los datos de prueba** antes de cargar datos reales: productos, ventas y cuentas `prueba.*@negocio-prueba.com`. Primero `supabase/limpiar-pruebas.sql` deja el sistema vacío. Después puedes cargar los datos de ejemplo con `supabase/datos-demo.sql`, o empezar directamente con los reales.

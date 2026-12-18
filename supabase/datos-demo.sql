@@ -110,9 +110,9 @@ begin
 
   -- ---------------- Gastos ----------------
   insert into expenses (category, description, amount, expense_date, paid_from_cash, user_id, created_at) values
-    ('alquiler',     'Alquiler del local, diciembre', 2500.00, v_today - 13, false, v_admin, (((v_today - 13) + time '11:00') at time zone 'America/Guatemala')),
-    ('electricidad', 'Recibo de luz',                   385.50, v_today - 10, false, v_admin, (((v_today - 10) + time '12:00') at time zone 'America/Guatemala')),
-    ('internet',     'Internet y teléfono',             250.00, v_today - 8,  false, v_admin, (((v_today - 8) + time '12:30') at time zone 'America/Guatemala'));
+    ('Alquiler',     'Alquiler del local, diciembre', 2500.00, v_today - 13, false, v_admin, (((v_today - 13) + time '11:00') at time zone 'America/Guatemala')),
+    ('Electricidad', 'Recibo de luz',                   385.50, v_today - 10, false, v_admin, (((v_today - 10) + time '12:00') at time zone 'America/Guatemala')),
+    ('Internet y teléfono', 'Internet y teléfono',             250.00, v_today - 8,  false, v_admin, (((v_today - 8) + time '12:30') at time zone 'America/Guatemala'));
 
   -- ---------------- Dos semanas de ventas, con caja diaria ----------------
   for v_d in reverse 13..0 loop
@@ -179,7 +179,7 @@ begin
     -- Pagos pequeños con dinero de la caja
     if v_d = 6 then
       insert into expenses (category, description, amount, expense_date, paid_from_cash, user_id, created_at)
-        values ('transporte', 'Flete de mercadería', 60, v_day, true, v_admin, ((v_day + time '15:00') at time zone 'America/Guatemala'));
+        values ('Transporte', 'Flete de mercadería', 60, v_day, true, v_admin, ((v_day + time '15:00') at time zone 'America/Guatemala'));
       insert into cash_movements (session_id, type, amount, description, user_id, created_at)
         values (v_session, 'gasto', 60, 'Transporte: Flete de mercadería', v_admin, ((v_day + time '15:00') at time zone 'America/Guatemala'));
     end if;

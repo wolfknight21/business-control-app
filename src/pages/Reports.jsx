@@ -7,12 +7,11 @@ import { exportXLSX, exportPDFSections, toMatrix } from '../lib/export.js';
 import { fetchAll, lookup, fetchPaged } from '../lib/data.js';
 import { state } from '../lib/state.js';
 import { useLoad } from '../lib/hooks.js';
-import { EXPENSE_CATEGORIES } from './Expenses.jsx';
+import { catName as expenseCatName } from '../lib/expense-categories.js';
 import { Table, Loading } from '../components/Table.jsx';
 import { BarChart } from '../components/BarChart.jsx';
 import { ExportButtons } from '../components/ExportButtons.jsx';
 
-const catLabel = Object.fromEntries(EXPENSE_CATEGORIES);
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 // Agrupa una fecha según el periodo elegido
@@ -83,7 +82,7 @@ async function buildReport(from, to, group) {
   // Gastos por categoría
   const expByCat = {};
   for (const e of expenses) expByCat[e.category] = (expByCat[e.category] || 0) + Number(e.amount);
-  const expRows = Object.entries(expByCat).map(([k, v]) => ({ category: catLabel[k] || k, amount: round2(v) })).sort((a, b) => b.amount - a.amount);
+  const expRows = Object.entries(expByCat).map(([k, v]) => ({ category: expenseCatName(k), amount: round2(v) })).sort((a, b) => b.amount - a.amount);
 
   // Existencias y rentabilidad
   const stockRows = products.filter((p) => p.active).map((p) => ({

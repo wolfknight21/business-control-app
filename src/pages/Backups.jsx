@@ -14,7 +14,7 @@ const TABLES = [
   ['products', 'Productos'], ['customers', 'Clientes'], ['suppliers', 'Proveedores'], ['purchases', 'Compras'],
   ['purchase_items', 'Detalle de compras'], ['cash_sessions', 'Cajas'], ['cash_movements', 'Movimientos de caja'],
   ['promotions', 'Promociones'], ['promotion_products', 'Productos en promoción'], ['sales', 'Ventas'],
-  ['sale_items', 'Detalle de ventas'], ['expenses', 'Gastos'], ['returns', 'Devoluciones'], ['return_items', 'Detalle de devoluciones'],
+  ['sale_items', 'Detalle de ventas'], ['expense_categories', 'Categorías de gastos'], ['expenses', 'Gastos'], ['returns', 'Devoluciones'], ['return_items', 'Detalle de devoluciones'],
   ['stock_movements', 'Movimientos de inventario'], ['invoices', 'Facturas'], ['invoice_items', 'Detalle de facturas'], ['approval_requests', 'Autorizaciones'], ['audit_log', 'Auditoría'], ['error_log', 'Errores']
 ];
 const LAST_KEY = 'cn-last-backup';
@@ -25,7 +25,7 @@ async function collect(progress) {
     progress?.(label);
     const order = t === 'promotion_products' ? 'promotion_id' : t === 'business_settings' ? 'id' : t === 'profiles' ? 'created_at' : 'id';
     try { tables[t] = await fetchPaged(() => sb.from(t).select('*').order(order)); }
-    catch (e) { if (t.startsWith('invoice')) continue; throw e; } // facturas: solo si ya se corrió la migración 02
+    catch (e) { if (t.startsWith('invoice') || t === 'expense_categories') continue; throw e; } // tablas de las migraciones 02 y 05: solo si ya se corrieron
   }
   return tables;
 }
