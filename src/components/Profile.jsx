@@ -1,5 +1,7 @@
 // Perfil del usuario activo: foto, nombre y contraseña
 import { useState, useMemo } from 'react';
+import { passwordProblem } from '../lib/password.js';
+import { PasswordHint } from './PasswordHint.jsx';
 import { ThemePicker } from './ThemePicker.jsx';
 import { sb, check } from '../lib/supabase.js';
 import { useAppState, ROLE_LABEL } from '../lib/state.js';
@@ -58,7 +60,8 @@ function ProfileModal({ close }) {
     try { await saveMyProfile({ full_name: name.trim() }); toast('Nombre actualizado.'); } catch (e) { showError(e); }
   }
   async function savePass() {
-    if (p1.length < 6) { toast('La contraseña debe tener al menos 6 caracteres.', 'error'); return; }
+    const problem = passwordProblem(p1, { email: p.email || '' });
+    if (problem) { toast(problem, 'error'); return; }
     if (p1 !== p2) { toast('Las contraseñas no coinciden.', 'error'); return; }
     try { check(await sb.auth.updateUser({ password: p1 })); setP1(''); setP2(''); toast('Contraseña cambiada.'); } catch (e) { showError(e); }
   }
@@ -72,9 +75,10 @@ function ProfileModal({ close }) {
       <div className="toolbar"><span className="spacer" /><button className="btn btn-sm" data-save-name onClick={saveName}>Guardar nombre</button></div>
       {hr}
       <div className="form-grid">
-        <label className="field"><span>Nueva contraseña</span><input type="password" data-p1 minLength={6} autoComplete="new-password" value={p1} onChange={(e) => setP1(e.target.value)} /></label>
-        <label className="field"><span>Repetir contraseña</span><input type="password" data-p2 minLength={6} autoComplete="new-password" value={p2} onChange={(e) => setP2(e.target.value)} /></label>
+        <label className="field"><span>Nueva contraseña</span><input type="password" data-p1 autoComplete="new-password" value={p1} onChange={(e) => setP1(e.target.value)} /></label>
+        <label className="field"><span>Repetir contraseña</span><input type="password" data-p2 autoComplete="new-password" value={p2} onChange={(e) => setP2(e.target.value)} /></label>
       </div>
+      {p1 && <PasswordHint value={p1} />}
       <div className="toolbar"><span className="spacer" /><button className="btn btn-sm" data-save-pass onClick={savePass}>Cambiar contraseña</button></div>
       {hr}
       <div className="field"><span>Color de botones y menú</span></div>

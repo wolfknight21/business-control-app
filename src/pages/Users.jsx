@@ -1,6 +1,7 @@
 // Usuarios, empleados, roles y permisos.
 // El administrador gestiona a todos. El supervisor solo crea y edita cajeros y vendedores.
 import { useState } from 'react';
+import { passwordProblem } from '../lib/password.js';
 import { sb, signupClient, check } from '../lib/supabase.js';
 import { state, setState, ROLE_LABEL, isAdmin } from '../lib/state.js';
 import { fmtDate } from '../lib/format.js';
@@ -114,11 +115,12 @@ export default function Users() {
       fields: [
         { name: 'full_name', label: 'Nombre completo', required: true, full: true },
         { name: 'email', label: 'Correo', type: 'email', required: true },
-        { name: 'password', label: 'Contraseña inicial', type: 'password', required: true, help: 'Mínimo 6 caracteres. La persona puede cambiarla después en Mi perfil.' },
+        { name: 'password', label: 'Contraseña inicial', type: 'password', required: true, help: 'Al menos 10 caracteres, con mayúscula, minúscula, número y símbolo. La persona puede cambiarla después en Mi perfil.' },
         { name: 'role', label: 'Rol', type: 'select', options: assignable(), required: true, empty: false, default: 'vendedor' }
       ],
       onSave: async (v) => {
-        if (v.password.length < 6) throw new Error('La contraseña debe tener al menos 6 caracteres.');
+        const problem = passwordProblem(v.password, { email: v.email });
+        if (problem) throw new Error(problem);
         const res = check(await signupClient().auth.signUp({ email: v.email, password: v.password, options: { data: { full_name: v.full_name } } }));
         if (!res.user || (res.user.identities && res.user.identities.length === 0)) throw new Error('Ese correo ya tiene una cuenta.');
         check(await sb.from('profiles').update({ full_name: v.full_name, role: v.role, active: true }).eq('id', res.user.id).select().single());

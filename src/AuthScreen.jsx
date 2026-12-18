@@ -1,5 +1,7 @@
 // Entrar, crear cuenta, recuperar y cambiar contraseña
 import { useState } from 'react';
+import { passwordProblem } from './lib/password.js';
+import { PasswordHint } from './components/PasswordHint.jsx';
 import { sb, check, translateError } from './lib/supabase.js';
 import { state, useAppState } from './lib/state.js';
 import { toast } from './lib/feedback.js';
@@ -54,6 +56,8 @@ export function AuthScreen({ mode, notice: initialNotice, onMode, onPasswordChan
   const { settings } = useAppState();
   const [notice, setNotice] = useState(initialNotice || '');
   const [busy, setBusy] = useState(false);
+  const [pw, setPw] = useState('');
+  const isNew = mode === 'signup' || mode === 'newpass';
 
   async function submit(e) {
     e.preventDefault();
@@ -61,6 +65,10 @@ export function AuthScreen({ mode, notice: initialNotice, onMode, onPasswordChan
     const bad = [...form.querySelectorAll('input')].find((i) => !i.checkValidity());
     if (bad) { bad.reportValidity(); return; }
     const v = Object.fromEntries(new FormData(form));
+    if (isNew) {
+      const problem = passwordProblem(v.password, { email: v.email || '' });
+      if (problem) { setNotice('!' + problem); return; }
+    }
     setBusy(true);
     try {
       if (mode === 'login') await doLogin(v.email.trim(), v.password);
@@ -99,7 +107,8 @@ export function AuthScreen({ mode, notice: initialNotice, onMode, onPasswordChan
           {notice && <div className={`alert ${notice.startsWith('!') ? 'alert-danger' : 'alert-success'}`}>{notice.replace(/^!/, '')}</div>}
           {mode === 'signup' && <label className="field"><span>Nombre completo</span><input name="full_name" required autoComplete="name" /></label>}
           {mode !== 'newpass' && <label className="field"><span>Correo</span><input name="email" type="email" required autoComplete="email" autoFocus /></label>}
-          {mode !== 'reset' && <label className="field"><span>Contraseña</span><input name="password" type="password" required minLength={6} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} autoFocus={mode === 'newpass'} /></label>}
+          {mode !== 'reset' && <label className="field"><span>Contraseña</span><input name="password" type="password" required autoComplete={mode === 'login' ? 'current-password' : 'new-password'} autoFocus={mode === 'newpass'} value={pw} onChange={(e) => setPw(e.target.value)} /></label>}
+          {isNew && <PasswordHint value={pw} />}
           <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={busy}>{TITLES[mode]}</button>
           <div className="toolbar small">
             {mode === 'login'

@@ -401,3 +401,7 @@ dialog::backdrop { background: rgba(20, 20, 19, 0.45); }
 .swatch.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .swatch-color { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--secondary); font-size: var(--fs-14); font-weight: 600; }
 .swatch-label { font-size: var(--fs-12); text-align: center; }
+
+/* Requisitos de contraseña */
+.pw-hint { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px var(--sp-12); color: var(--muted); }
+.pw-hint li.ok { color: var(--success); }

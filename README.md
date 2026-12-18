@@ -111,6 +111,8 @@ La primera versión, hecha solo con HTML, CSS y JavaScript sin framework, quedó
 - Corregido: restaurar una copia de seguridad borraba las facturas (`migracion-03-respaldos.sql`).
 - Autorizaciones: el administrador ve el registro real al que apunta cada solicitud, y nadie puede crear una solicitud que ya venga aprobada (`migracion-04-autorizaciones.sql`).
 - Reportes: botón para descargar todo en PDF.
+- Menú adaptable: en ventanas angostas, teléfonos y tablets el menú se esconde y se abre con "☰ Menú". Se cierra al tocar afuera, con "Cerrar", con Esc, al elegir una pantalla o al cambiar el tamaño de la ventana. Las tablas anchas se deslizan dentro de su recuadro y ninguna pantalla se sale de lo ancho.
+- Contraseñas más seguras: al crear una cuenta, cambiarla o restablecerla se piden al menos 10 caracteres con mayúscula, minúscula, número y símbolo, sin el correo ni palabras fáciles. Una lista va marcando lo que falta mientras se escribe.
 - Color del tema: cada usuario elige el color de botones, menú y gráficas entre 13 tonos oscuros que siempre dejan leer la letra (Configuración o su perfil).
 - Gastos: el administrador agrega, renombra y elimina categorías desde Configuración (`migracion-05-categorias-gastos.sql`).
 - `supabase/datos-demo.sql` carga una tiendita de ejemplo y `supabase/limpiar-pruebas.sql` deja el sistema vacío.
@@ -155,6 +157,7 @@ La primera versión, hecha solo con HTML, CSS y JavaScript sin framework, quedó
 - Reportes por periodo con descargas en Excel, CSV y PDF.
 
 ## Pendiente
+- **Activar la misma regla de contraseña en Supabase** (Authentication > Providers > Email: largo mínimo 10 y "Lowercase, uppercase letters, digits and symbols"). Así también se exige aunque alguien intente crear la cuenta sin pasar por la página.
 - **Configurar un servicio de correo propio (SMTP) en Supabase** antes de usar el sistema con empleados. El correo que trae Supabase de fábrica solo envía a las direcciones del equipo del proyecto y unos pocos mensajes por hora, así que "Restablecer contraseña" y los avisos de registro no les llegarían a los demás. Se configura en Supabase > Authentication > Emails > SMTP Settings con un servicio como Resend o Brevo.
 - **Ejecutar `supabase/migracion-05-categorias-gastos.sql`** en el SQL Editor de Supabase. Sin eso, las categorías de gastos siguen siendo la lista fija de siempre.
 - **Conectar las facturas con el SAT (FEL)** cuando el negocio tenga certificador. Las facturas ya guardan los campos que se van a necesitar (UUID, serie y número FEL).
