@@ -10,6 +10,7 @@ import { FormFields, readFields, validate } from '../components/Form.jsx';
 import { PhotoBlock } from '../components/Profile.jsx';
 import { Loading } from '../components/Table.jsx';
 import { confirmDialog } from '../components/FeedbackHost.jsx';
+import { ThemePicker } from '../components/ThemePicker.jsx';
 import { loadExpenseCategories } from '../lib/expense-categories.js';
 
 // Categorías de gastos: agregar, renombrar y eliminar
@@ -170,6 +171,11 @@ export default function Settings() {
       ) : (
         <div className="card alert" style={{ maxWidth: 820 }}>Falta preparar la base de datos para las facturas. Ejecuta <span className="mono">supabase/migracion-02-facturas.sql</span> en el SQL Editor de Supabase y recarga esta página.</div>
       )}
+      <h3>Color del tema</h3>
+      <div className="card grid" style={{ maxWidth: 820 }} data-theme-section>
+        <p className="small muted">Cambia el color de los botones, del menú y de las gráficas. Solo hay colores oscuros para que las letras siempre se lean bien. Cada usuario elige el suyo desde su perfil (tocando su nombre arriba a la derecha) y se guarda en este navegador.</p>
+        <ThemePicker />
+      </div>
     </>
   );
 }

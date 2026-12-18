@@ -25,7 +25,7 @@ export function BarChart({ points, height = 240, fmt = money }) {
         const cx = pad.l + i * bw + bw / 2;
         return (
           <g key={'b' + i}>
-            <rect x={cx - w / 2} y={H - pad.b - h} width={w} height={h} fill="#141413" rx="2"><title>{`${p.label}: ${fmt(p.value)}`}</title></rect>
+            <rect x={cx - w / 2} y={H - pad.b - h} width={w} height={h} rx="2" style={{ fill: 'var(--accent)' }}><title>{`${p.label}: ${fmt(p.value)}`}</title></rect>
             {i % step === 0 && <text x={cx} y={H - 10} textAnchor="middle">{p.label}</text>}
           </g>
         );

@@ -111,6 +111,7 @@ La primera versión, hecha solo con HTML, CSS y JavaScript sin framework, quedó
 - Corregido: restaurar una copia de seguridad borraba las facturas (`migracion-03-respaldos.sql`).
 - Autorizaciones: el administrador ve el registro real al que apunta cada solicitud, y nadie puede crear una solicitud que ya venga aprobada (`migracion-04-autorizaciones.sql`).
 - Reportes: botón para descargar todo en PDF.
+- Color del tema: cada usuario elige el color de botones, menú y gráficas entre 13 tonos oscuros que siempre dejan leer la letra (Configuración o su perfil).
 - Gastos: el administrador agrega, renombra y elimina categorías desde Configuración (`migracion-05-categorias-gastos.sql`).
 - `supabase/datos-demo.sql` carga una tiendita de ejemplo y `supabase/limpiar-pruebas.sql` deja el sistema vacío.
 

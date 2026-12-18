@@ -1,5 +1,6 @@
 // Punto de entrada: sesión, pantallas de acceso y protección de la sesión
 import { useEffect, useState, useCallback, useRef } from 'react';
+import { loadUserTheme } from './lib/theme.js';
 import { HashRouter } from 'react-router-dom';
 import { sb } from './lib/supabase.js';
 import { state, setState } from './lib/state.js';
@@ -68,6 +69,7 @@ export function App() {
         return showAuth('login', '!Tu cuenta todavía no está activa. Pide a un administrador que la active.');
       }
       setState({ profile });
+      loadUserTheme(profile.id);
       startIdleWatch(async () => { await sb.auth.signOut(); showAuth('login', IDLE_NOTICE); });
       if (!location.hash || isAuthHash()) location.hash = '#/inicio';
       setView({ name: 'app' });

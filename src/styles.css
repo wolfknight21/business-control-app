@@ -5,6 +5,7 @@
 
 :root {
   --primary: #141413;
+  --accent: var(--primary); /* color de botones y menú, lo elige cada usuario */
   --secondary: #FAF9F6;
   --success: #16A34A;
   --warning: #D97706;
@@ -88,7 +89,7 @@ a { color: var(--primary); }
   grid-template-columns: 1fr 1fr;
 }
 .auth-side {
-  background: var(--primary);
+  background: var(--accent);
   color: var(--secondary);
   padding: var(--sp-32);
   display: flex;
@@ -126,7 +127,7 @@ a { color: var(--primary); }
 .brand img { width: 28px; height: 28px; object-fit: contain; border-radius: var(--r-sm); }
 .brand-mark {
   width: 28px; height: 28px; border-radius: var(--r-sm);
-  background: var(--primary); color: var(--secondary);
+  background: var(--accent); color: var(--secondary);
   display: grid; place-items: center; font-family: var(--font-mono); font-size: var(--fs-12); font-weight: 600;
 }
 .brand-name { font-weight: 600; font-size: var(--fs-14); line-height: 1.2; }
@@ -142,7 +143,7 @@ a { color: var(--primary); }
   font-size: var(--fs-14);
 }
 .nav a:hover { background: var(--stone); }
-.nav a.active { background: var(--primary); color: var(--secondary); }
+.nav a.active { background: var(--accent); color: var(--secondary); }
 .nav .count {
   font-family: var(--font-mono); font-size: 11px;
   background: var(--warning); color: #fff; border-radius: 999px; padding: 0 6px;
@@ -172,7 +173,7 @@ a { color: var(--primary); }
 .user-box-text { display: grid; line-height: 1.2; font-size: var(--fs-14); }
 .user-box-text .label-caps { font-size: 11px; }
 .avatar { border-radius: 999px; object-fit: cover; display: block; flex: none; background: var(--stone); }
-.avatar-empty { display: grid; place-items: center; background: var(--primary); color: var(--secondary); font-family: var(--font-mono); font-weight: 600; }
+.avatar-empty { display: grid; place-items: center; background: var(--accent); color: var(--secondary); font-family: var(--font-mono); font-weight: 600; }
 .profile-photo { display: flex; align-items: center; gap: var(--sp-16); }
 @media (max-width: 640px) { .user-box-text { display: none; } .user-box { padding: var(--sp-4); } }
 .btn.menu-btn { display: none; }
@@ -230,7 +231,7 @@ a { color: var(--primary); }
 }
 .btn:hover { background: var(--stone); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn-primary { background: var(--primary); color: var(--secondary); border-color: var(--primary); }
+.btn-primary { background: var(--accent); color: var(--secondary); border-color: var(--accent); }
 .btn-primary:hover { background: #2B2A27; }
 .btn-danger { color: var(--danger); border-color: #F1C4C4; }
 .btn-danger:hover { background: var(--danger-bg); }
@@ -253,7 +254,7 @@ input, select, textarea {
 }
 textarea { min-height: 72px; resize: vertical; }
 input:focus, select:focus, textarea:focus, .btn:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 input[type="checkbox"] { width: auto; }
@@ -306,7 +307,7 @@ td.actions { text-align: right; white-space: nowrap; }
   font: inherit; font-size: var(--fs-14); background: none; border: 0; cursor: pointer;
   padding: var(--sp-8) var(--sp-12); color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px;
 }
-.tabs button.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+.tabs button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 500; }
 
 /* Modal */
 dialog {
@@ -327,7 +328,7 @@ dialog::backdrop { background: rgba(20, 20, 19, 0.45); }
 /* Avisos */
 .toasts { position: fixed; right: var(--sp-16); bottom: var(--sp-16); display: grid; gap: var(--sp-8); z-index: 100; }
 .toast {
-  background: var(--primary); color: var(--secondary);
+  background: var(--accent); color: var(--secondary);
   padding: var(--sp-12) var(--sp-16); border-radius: var(--r-md);
   font-size: var(--fs-14); max-width: 360px;
   box-shadow: 0 4px 16px rgba(20,20,19,.15);
@@ -343,7 +344,7 @@ dialog::backdrop { background: rgba(20, 20, 19, 0.45); }
   padding: var(--sp-8); text-align: left; cursor: pointer; font: inherit; color: inherit;
   display: grid; gap: var(--sp-4);
 }
-.product-tile:hover { border-color: var(--primary); }
+.product-tile:hover { border-color: var(--accent); }
 .product-tile:disabled { opacity: .45; cursor: not-allowed; }
 .product-tile img, .product-tile .ph { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-sm); background: var(--stone); }
 .product-tile .ph { display: grid; place-items: center; font-family: var(--font-mono); font-size: var(--fs-12); color: var(--muted); }
@@ -365,7 +366,7 @@ dialog::backdrop { background: rgba(20, 20, 19, 0.45); }
 .bar-list { display: grid; gap: var(--sp-8); }
 .bar-row { display: grid; grid-template-columns: minmax(0, 160px) 1fr auto; gap: var(--sp-8); align-items: center; font-size: var(--fs-14); }
 .bar-row .bar { height: 8px; background: var(--stone); border-radius: 999px; overflow: hidden; }
-.bar-row .bar i { display: block; height: 100%; background: var(--primary); }
+.bar-row .bar i { display: block; height: 100%; background: var(--accent); }
 .bar-row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .loading { padding: var(--sp-32); color: var(--muted); font-size: var(--fs-14); }
@@ -383,3 +384,11 @@ dialog::backdrop { background: rgba(20, 20, 19, 0.45); }
   #print-area, #print-area * { visibility: visible; }
   #print-area { position: absolute; left: 0; top: 0; width: 100%; }
 }
+
+/* Selector de color del tema */
+.theme-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--sp-8); }
+.swatch { display: grid; justify-items: center; gap: var(--sp-4); padding: var(--sp-8); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); cursor: pointer; font: inherit; color: var(--text); }
+.swatch:hover { border-color: var(--line-strong); }
+.swatch.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.swatch-color { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--secondary); font-size: var(--fs-14); font-weight: 600; }
+.swatch-label { font-size: var(--fs-12); text-align: center; }

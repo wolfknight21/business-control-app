@@ -1,5 +1,6 @@
 // Perfil del usuario activo: foto, nombre y contraseña
 import { useState, useMemo } from 'react';
+import { ThemePicker } from './ThemePicker.jsx';
 import { sb, check } from '../lib/supabase.js';
 import { useAppState, ROLE_LABEL } from '../lib/state.js';
 import { toast, showError, openModal } from '../lib/feedback.js';
@@ -75,6 +76,9 @@ function ProfileModal({ close }) {
         <label className="field"><span>Repetir contraseña</span><input type="password" data-p2 minLength={6} autoComplete="new-password" value={p2} onChange={(e) => setP2(e.target.value)} /></label>
       </div>
       <div className="toolbar"><span className="spacer" /><button className="btn btn-sm" data-save-pass onClick={savePass}>Cambiar contraseña</button></div>
+      {hr}
+      <div className="field"><span>Color de botones y menú</span></div>
+      <ThemePicker />
     </Modal>
   );
 }
