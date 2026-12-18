@@ -26,6 +26,18 @@ export function Layout({ onLogout }) {
   const current = allowed.find((r) => location.pathname === '/' + r.path);
 
   useEffect(() => { setNavOpen(false); }, [location.pathname]);
+
+  // En pantallas angostas el menú es un panel que se abre encima. Se cierra solo
+  // al cambiar el tamaño de la ventana o girar el teléfono, y con la tecla Esc.
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 960px)');
+    const close = () => setNavOpen(false);
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    mq.addEventListener('change', close);
+    window.addEventListener('keydown', onKey);
+    return () => { mq.removeEventListener('change', close); window.removeEventListener('keydown', onKey); };
+  }, []);
+  useEffect(() => { document.body.classList.toggle('no-scroll', navOpen); }, [navOpen]);
   useEffect(() => { if (current) document.title = `${current.label} · ${settings.business_name || 'Control de Negocio'}`; }, [current, settings.business_name]);
 
   // Menú agrupado, solo con las pantallas que el rol puede ver
@@ -36,12 +48,13 @@ export function Layout({ onLogout }) {
     if (!is(...r.roles)) continue;
     if (pendingGroup) { nav.push(<div key={'g-' + pendingGroup} className="nav-group label-caps">{pendingGroup}</div>); pendingGroup = null; }
     const count = r.badge ? s[r.badge] : 0;
-    nav.push(<NavLink key={r.path} to={'/' + r.path}>{r.label}{count ? <span className="count">{count}</span> : null}</NavLink>);
+    nav.push(<NavLink key={r.path} to={'/' + r.path} onClick={() => setNavOpen(false)}>{r.label}{count ? <span className="count">{count}</span> : null}</NavLink>);
   }
 
   return (
     <div className={`shell${navOpen ? ' nav-open' : ''}`} id="shell">
       <aside className="sidebar">
+        <button className="btn btn-sm nav-close" aria-label="Cerrar menú" onClick={() => setNavOpen(false)}>Cerrar ✕</button>
         <div className="brand">
           {settings.logo_url ? <img src={settings.logo_url} alt="" /> : <div className="brand-mark">{(settings.business_name || 'CN').slice(0, 2).toUpperCase()}</div>}
           <div className="brand-name">{settings.business_name}</div>
@@ -49,10 +62,11 @@ export function Layout({ onLogout }) {
         <nav className="nav" id="nav">{nav}</nav>
         <div className="sidebar-foot"><button className="btn btn-sm" id="logout" onClick={onLogout}>Cerrar sesión</button></div>
       </aside>
+      {navOpen && <div className="nav-backdrop" data-nav-backdrop onClick={() => setNavOpen(false)} />}
       <div className="main">
         <header className="topbar">
           <div className="topbar-left">
-            <button className="btn btn-sm menu-btn" aria-label="Abrir menú" onClick={() => setNavOpen((v) => !v)}>Menú</button>
+            <button className="btn btn-sm menu-btn" aria-label="Abrir menú" aria-expanded={navOpen} onClick={() => setNavOpen((v) => !v)}>☰ Menú</button>
             <div>
               <div className="label-caps" id="crumb">{current?.groupLabel}</div>
               <h2 id="page-title">{current?.label}</h2>

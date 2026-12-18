@@ -109,7 +109,7 @@ a { color: var(--primary); }
 }
 
 /* ---------- Estructura principal ---------- */
-.shell { display: grid; grid-template-columns: var(--sidebar) 1fr; min-height: 100vh; }
+.shell { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: 100vh; }
 
 .sidebar {
   background: var(--surface);
@@ -121,6 +121,7 @@ a { color: var(--primary); }
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   overflow-y: auto;
 }
 .brand { display: flex; align-items: center; gap: var(--sp-8); padding: var(--sp-4) var(--sp-8); }
@@ -175,18 +176,26 @@ a { color: var(--primary); }
 .avatar { border-radius: 999px; object-fit: cover; display: block; flex: none; background: var(--stone); }
 .avatar-empty { display: grid; place-items: center; background: var(--accent); color: var(--secondary); font-family: var(--font-mono); font-weight: 600; }
 .profile-photo { display: flex; align-items: center; gap: var(--sp-16); }
-@media (max-width: 640px) { .user-box-text { display: none; } .user-box { padding: var(--sp-4); } }
+@media (max-width: 640px) {
+  .user-box-text { display: none; } .user-box { padding: var(--sp-4); }
+  .topbar { flex-wrap: wrap; row-gap: var(--sp-8); }
+  .topbar-right { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; min-width: 0; }
+}
 .btn.menu-btn { display: none; }
-.view-root { display: grid; gap: var(--sp-24); min-width: 0; }
-.content { padding: var(--sp-24) var(--sp-32) var(--sp-32); display: grid; gap: var(--sp-24); }
+.btn.nav-close, .nav-backdrop { display: none; }
+.view-root { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-24); min-width: 0; }
+.content { padding: var(--sp-24) var(--sp-32) var(--sp-32); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-24); }
 
 @media (max-width: 960px) {
-  .shell { grid-template-columns: 1fr; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
   .sidebar {
     position: fixed; left: 0; top: 0; bottom: 0; width: 260px; z-index: 20;
     transform: translateX(-100%); transition: transform .2s ease;
   }
-  .shell.nav-open .sidebar { transform: none; box-shadow: 0 0 0 100vmax rgba(20,20,19,.35); }
+  .shell.nav-open .sidebar { transform: none; box-shadow: 0 8px 24px rgba(20,20,19,.2); }
+  .nav-backdrop { display: block; position: fixed; inset: 0; z-index: 19; background: rgba(20,20,19,.35); }
+  .btn.nav-close { display: inline-flex; align-self: flex-end; }
+  body.no-scroll { overflow: hidden; }
   .btn.menu-btn { display: inline-flex; }
   .topbar, .content { padding-left: var(--sp-16); padding-right: var(--sp-16); }
 }
